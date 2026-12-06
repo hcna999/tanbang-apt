@@ -18,7 +18,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url || steps.deployment3.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -29,6 +29,22 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: '.'
-      - name: Deploy to GitHub Pages
+      - name: Deploy to GitHub Pages (Attempt 1)
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait before retry 2
+        if: steps.deployment.outcome != 'success'
+        run: sleep 12
+      - name: Deploy to GitHub Pages (Attempt 2)
+        id: deployment2
+        if: steps.deployment.outcome != 'success'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait before retry 3
+        if: steps.deployment.outcome != 'success' && steps.deployment2.outcome != 'success'
+        run: sleep 15
+      - name: Deploy to GitHub Pages (Attempt 3)
+        id: deployment3
+        if: steps.deployment.outcome != 'success' && steps.deployment2.outcome != 'success'
         uses: actions/deploy-pages@v4
