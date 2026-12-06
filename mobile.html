@@ -326,11 +326,11 @@
 
 <header class="app-header">
   <div class="header-top">
-    <span class="badge-live">2026.12.06 22:05 임장확정 반영</span>
+    <span class="badge-live">2026.12.06 22:45 뻥뷰·평수 정밀검증판</span>
     <a href="index.html" class="pc-link">PC 마스터플랜 보기 →</a>
   </div>
   <h1>탄방·둔산 내집마련 의사결정 보드</h1>
-  <p>최선호(녹원·산호) + 조건부선호(한우리) · 로열동·5층+ 집중 타겟</p>
+  <p>녹원·산호(최선호) + 한우리(조건부) · 동별평수 &amp; 뻥뷰 외곽동 완벽검증</p>
 </header>
 
 <div class="kpi-strip">
@@ -367,11 +367,12 @@
         • <b>조건부 선호:</b> <b>탄방 한우리</b>(용적률 200%, 탄방초·지역난방) — <b>로열동·5층+ 기준 6.0~6.2억 이하</b> 출현·인하 시 즉시 매수 검토<br>
         • <b>산식 반영:</b> 로열동(+5%) 및 5층 이상 비탑층(+5~6%, 결합 최대 +10%) 적정가치 프리미엄 상향 완료 <span style="color:var(--muted);font-size:11px;">(차익·현금=추정치)</span>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:12px;">
-        <button type="button" onclick="jumpToMap('nokwon')" style="padding:8px 4px; border-radius:8px; border:1px solid #059669; background:#ecfdf5; color:#047857; font-weight:800; font-size:11.5px; cursor:pointer;">🗺️ 녹원 지도</button>
-        <button type="button" onclick="jumpToMap('sanho')" style="padding:8px 4px; border-radius:8px; border:1px solid #2563eb; background:#eff6ff; color:#1d4ed8; font-weight:800; font-size:11.5px; cursor:pointer;">🗺️ 산호 지도</button>
-        <button type="button" onclick="jumpToMap('hanwoori')" style="padding:8px 4px; border-radius:8px; border:1px solid #d97706; background:#fffbeb; color:#b45309; font-weight:800; font-size:11.5px; cursor:pointer;">🗺️ 한우리 지도</button>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:8px;">
+        <button type="button" onclick="jumpToMap('nokwon')" style="padding:8px 4px; border-radius:8px; border:1px solid #059669; background:#ecfdf5; color:#047857; font-weight:800; font-size:11.5px; cursor:pointer;">🗺️ 녹원 정밀지도</button>
+        <button type="button" onclick="jumpToMap('sanho')" style="padding:8px 4px; border-radius:8px; border:1px solid #2563eb; background:#eff6ff; color:#1d4ed8; font-weight:800; font-size:11.5px; cursor:pointer;">🗺️ 산호 정밀지도</button>
+        <button type="button" onclick="jumpToMap('hanwoori')" style="padding:8px 4px; border-radius:8px; border:1px solid #d97706; background:#fffbeb; color:#b45309; font-weight:800; font-size:11.5px; cursor:pointer;">🗺️ 한우리 정밀지도</button>
       </div>
+      <a href="%EB%85%B9%EC%9B%90_%EC%82%B0%ED%98%B8_%ED%95%9C%EC%9A%B0%EB%A6%AC_%EB%8F%99%EB%B3%84%ED%8F%89%EC%88%98_%EB%BB%A5%EB%B7%B0%EB%A1%9C%EC%97%B4%EB%8F%99_%EC%99%84%EB%B2%BD%EA%B0%80%EC%9D%B4%EB%93%9C.pptx" download class="call-btn" style="margin:0 0 12px 0; background:#047857; font-size:12.5px;">📥 3단지 동별평수·뻥뷰로열동 PPT 다운로드 (7장)</a>
 
       <div style="font-weight:800; font-size:13.5px; color:#047857; margin:6px 0 4px;">⭐ 1. 둔산 녹원 ★최선호 (31평 기준실거래 5.4억 · 로열동+5층+ 적정선 ~5.95억)</div>
       <table class="m-table" style="font-size:11.5px; background:#fff; border-radius:8px; overflow:hidden; margin-bottom:10px;">
@@ -800,45 +801,55 @@
         <button type="button" class="rmap-btn" onclick="showStaticMap('eunhasu', this)">은하수</button>
         <button type="button" class="rmap-btn" onclick="showStaticMap('tani', this)">신축 탄이</button>
       </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px; flex-wrap:wrap;">
+        <span style="font-size:0.78rem; font-weight:700; color:#047857;">※ 녹원·산호·한우리는 [위성사진 뷰] 전환 지원</span>
+        <div id="sat-toggle-wrap" style="display:flex; gap:4px;">
+          <button type="button" id="btn-mode-2d" class="rmap-btn active" style="padding:4px 8px; font-size:0.75rem;" onclick="setMapMode('2d')">🗺️ 일반배치도</button>
+          <button type="button" id="btn-mode-sat" class="rmap-btn" style="padding:4px 8px; font-size:0.75rem;" onclick="setMapMode('sat')">🛰️ 위성사진 검증뷰</button>
+        </div>
+      </div>
       <div style="border-radius:10px; overflow:hidden; border:1px solid #cbd5e1; background:#f8fafc;">
-        <img id="static-dong-map-img" src="maps/sanho.png" alt="단지별 로열동 실지도" style="width:100%; height:auto; display:block;" />
+        <img id="static-dong-map-img" src="maps/sanho.png?v=1206b" alt="단지별 로열동 실지도" style="width:100%; height:auto; display:block;" />
       </div>
       <div class="rmap-info" id="rmap-info"></div>
     </div>
 
     <script>
     (function() {
+      var curMapKey = "sanho";
+      var curMapMode = "2d";
+      var HAS_SAT = { nokwon: true, sanho: true, hanwoori: true };
       var STATIC_MAP_DATA = {
         sanho: {
-          name: "탄방 산호아파트 (7개동 · 최고 12층 · 용적률 168%)",
-          royalTxt: "101동(최남단 앞동·역 최단) · 103동(중앙) · 105동(공원 인접) [정남향 31평]",
-          lineTxt: "계단식 중간라인(2·3호) 최선호 · 로열층 5~11층 (끝라인 샤시 확인)",
-          avoidTxt: "102·104·106동(17평 동·서향 복도식) 및 1층·12층 탑층",
-          priceTxt: "현재 31평 포털 최저 103동 저/12 5.60억 (비공개 5.40~5.42억 / 7층 전환 타진)",
+          name: "탄방 산호아파트 (7개동 · 31평[12층] 4개동 / 16평[11층] 3개동 · 용적률 168%)",
+          royalTxt: "★1순위 뻥뷰: 101동(31평 최남단 앞동 · 남측 2층 한양유치원·저층지대 영구 뻥뷰!) | ●준1순위 광폭선호: 103·105동(31평 · 주차4열+놀이터 약 60m 광폭 동간)",
+          lineTxt: "31평 전 동(101·103·105·107동) 정남향 계단식 · 로열층 5~11층(골든층 7~11층)",
+          avoidTxt: "❌107동(31평 최북단이나 탄방역 먹자상가 5~8층 빌딩 코앞 밀착·소음) / 102·104·106동(전부 16평 복도식 동·서향)",
+          priceTxt: "12/6 실입주: ★103동 중/12 6.00억(9.0점) · 103동 10/12 6.30억(7.9점) · 103동 저/12 5.60억",
           naverQ: "대전 서구 탄방동 산호아파트"
         },
         gaenari: {
           name: "탄방 개나리아파트 (6개동 · 6~12층 · 용적률 175%)",
           royalTxt: "101동(탄방역 1분) · 102동·104동(안쪽 조용한 남향 31평)",
-          lineTxt: "개별난방 효율 높은 중간 호수 라인 최선호 · 로열층 5~10층",
-          avoidTxt: "105·106동(24평 소형) 및 1~2층 저층·12층 탑층",
-          priceTxt: "현재 31평 유일 실매물: ★102동 2/11 5.20억 (5.05~5.10억 네고 타깃)",
+          lineTxt: "개별난방 효율 높은 중간 호수 라인 최선호 · 로열층 5~11층",
+          avoidTxt: "105·106동(24평 소형) 및 1~3층 저층·12층 탑층",
+          priceTxt: "현재 31평: 101동 2/12 4.80억(올수리) · 102동 2/11 4.80억(수리)",
           naverQ: "대전 서구 탄방동 개나리아파트"
         },
         hanwoori: {
-          name: "탄방 한우리아파트 (10개동 · 6~15층 · 용적률 204%)",
-          royalTxt: "106·110동(리치고 대표 선호 · 남향 정숙) · 107·108동(탄방초·문정중 5분)",
-          lineTxt: "판상형 중간 라인 선호 · 로열층 8~11층",
-          avoidTxt: "1~2층 저층(KB하위가 대출 제한), 탑층 및 도로변 소음 라인",
-          priceTxt: "현재 31평 최저 107동 2/12 5.70억 · 신규 경매 107동 3층(12/7 신건 5.01억)",
+          name: "탄방 한우리아파트 (10개동 · 31평 8개동[103~108동 12층, 109·110동 6층] / 26평 2개동[101·102동])",
+          royalTxt: "★1순위 뻥뷰: 106·108동(31평 동측 성가정성당 마당·탄방초 대운동장 영구 저층 오픈뷰!) · 103동(31평 남측 돌봄센터·놀이터·유치원 저층축) | ●준1순위: 105·107동",
+          lineTxt: "판상형 중간~동측 라인 선호 · 로열층 5~11층(골든층 7~11층)",
+          avoidTxt: "❌104동(31평)·101동(26평): 남동 30m 코앞 럭시드오피스텔·원스탑 고층건물 정면 시야차단! / ❌109·110동(31평): 본인 6층 저층동이라 앞 12층(107·108동)에 완전 차단!",
+          priceTxt: "적정 매수선: 뻥뷰·선호동 5층+ 6.0~6.2억 이하 (현재 106동 7/12 6.8억 고가 대기 / 106동 2/12 6.0억 2층)",
           naverQ: "대전 서구 탄방동 한우리아파트"
         },
         nokwon: {
-          name: "둔산 녹원아파트 (12개동 · 12층 · 용적률 181%)",
-          royalTxt: "전 동 정남향 일자 배치 · ★105동(중앙 대표) · 101·102·103·106동(탄방역·둔산초 동선)",
-          lineTxt: "중앙난방 특성상 외풍 적은 중간 호수 라인 최선호 · 로열층 6~11층(5층 준로열)",
-          avoidTxt: "111·112동(남측 대덕대로·둔산남로 외곽 저층 소음) 및 1층·12층",
-          priceTxt: "12/6 실입주 추천: ★101동 5층·102동 중층 5.9억(올수리) / 108동 중층 6.05억 / 105동 중층 6.1억",
+          name: "둔산 녹원아파트 (12개동 · 12층 · 31평 6개동[101~105·108] / 23평 6개동[106·107·109~112] · 용적률 181%)",
+          royalTxt: "★1순위 뻥뷰: 101동(31평 · 북측 둔산초 잔디운동장 영구 오픈뷰) · 105동(31평 · 최남단 남측 2~4층 저층상가 영구 남향 뻥뷰, SKT 20층은 동남 180m 비간섭) | ●준1순위: 102동(31평)·106동(23평)",
+          lineTxt: "101~105동(31평)·106동(23평) 정남향 / 108동(31평) 남동향 · 로열층 5~11층",
+          avoidTxt: "❌111·112동(23평 · 계룡로·대덕대로 교차로 소음/빌딩) · ❌107동(23평 · 서북 도로변) / 103·104·108동은 내부 동간뷰 일반동",
+          priceTxt: "12/6 실입주 추천: ★101동 5/12 5.9억(9.4점 1위) · ★105동 중/12 6.1억(9.0점 뻥뷰) · 102동 중/12 5.9억(9.2점)",
           naverQ: "대전 서구 둔산동 녹원아파트"
         },
         keunmaul: {
@@ -891,16 +902,36 @@
         }
       };
 
+      function updateMapImg() {
+        var cfg = STATIC_MAP_DATA[curMapKey];
+        var img = document.getElementById("static-dong-map-img");
+        var satWrap = document.getElementById("sat-toggle-wrap");
+        if (satWrap) satWrap.style.display = HAS_SAT[curMapKey] ? "flex" : "none";
+        var useSat = HAS_SAT[curMapKey] && curMapMode === "sat";
+        if (img && cfg) {
+          img.src = "maps/" + curMapKey + (useSat ? "_sat" : "") + ".png?v=1206b";
+          img.alt = cfg.name + " 로열동 실지도";
+        }
+        var b2d = document.getElementById("btn-mode-2d");
+        var bsat = document.getElementById("btn-mode-sat");
+        if (b2d && bsat) {
+          b2d.classList.toggle("active", !useSat);
+          bsat.classList.toggle("active", useSat);
+        }
+      }
+
+      window.setMapMode = function(mode) {
+        curMapMode = mode;
+        updateMapImg();
+      };
+
       window.showStaticMap = function(key, btnEl) {
         var cfg = STATIC_MAP_DATA[key];
         if (!cfg) return;
+        curMapKey = key;
         document.querySelectorAll("#rmap-btns .rmap-btn").forEach(function(b) { b.classList.remove("active"); });
         if (btnEl) btnEl.classList.add("active");
-        var img = document.getElementById("static-dong-map-img");
-        if (img) {
-          img.src = "maps/" + key + ".png";
-          img.alt = cfg.name + " 로열동 실지도";
-        }
+        updateMapImg();
         var naverUrl = "https://map.naver.com/p/search/" + encodeURIComponent(cfg.naverQ);
         var kakaoUrl = "https://map.kakao.com/?q=" + encodeURIComponent(cfg.naverQ);
         var infoEl = document.getElementById("rmap-info");
@@ -940,24 +971,24 @@
           </thead>
           <tbody>
             <tr style="background:#eff6ff;">
-              <td><b>🥇 탄방 산호</b><br><span style="color:var(--muted);font-size:10px;">12층 · 7개동</span></td>
-              <td><b>정남향: 101·103·105·107동</b><br><span style="color:var(--blue);font-size:10.5px;">101(최남단앞동)·103(중앙)·105(공원)</span></td>
-              <td><b>5~11층 · 중간라인 우선</b><br><span style="color:var(--muted);font-size:10px;">102·104·106은 17평 동/서향</span></td>
+              <td><b>🥇 탄방 산호</b><br><span style="color:var(--muted);font-size:10px;">11~12층 · 7개동</span></td>
+              <td><b>31평(정남향): ★101동(남측뻥뷰 1순위)</b> · 103·105동(60m 광폭선호)<br><span style="color:var(--red);font-size:10px;">❌107동(먹자상가 인접) / 102·104·106동(16평 복도식 동서향)</span></td>
+              <td><b>5~11층(골든 7~11층)</b><br><span style="color:var(--muted);font-size:10px;">101동 5층+ 영구 남향 오픈뷰</span></td>
             </tr>
             <tr style="background:#eff6ff;">
               <td><b>🆕 탄방 개나리</b><br><span style="color:var(--muted);font-size:10px;">6~12층 · 6개동</span></td>
               <td><b>31평: 101~104동 (남향)</b><br><span style="color:var(--green);font-size:10.5px;">101(역1분), 102·104(안쪽 남향)</span></td>
-              <td><b>5~10층 · 중간라인 우선</b><br><span style="color:var(--muted);font-size:10px;">끝라인·저층(2층) 단열/네고</span></td>
+              <td><b>5~11층 · 중간라인 우선</b><br><span style="color:var(--muted);font-size:10px;">105·106동은 24평 소형</span></td>
             </tr>
             <tr>
-              <td><b>탄방 한우리</b><br><span style="color:var(--muted);font-size:10px;">6~15층 · 10개동</span></td>
-              <td><b>107·106동</b>(초중 5분 최선호), <b>108·103동</b>(정남향)</td>
-              <td><b>5~10층 · 중간라인 우선</b><br><span style="color:var(--muted);font-size:10px;">109·110동은 6층 저층형</span></td>
+              <td><b>탄방 한우리</b><br><span style="color:var(--muted);font-size:10px;">6~12층 · 10개동</span></td>
+              <td><b>31평 뻥뷰1순위: ★106·108동(성당·탄방초뷰) · ★103동(유치원축)</b><br><span style="color:var(--red);font-size:10px;">❌104·101동(코앞 오피스텔 고층차단) / ❌109·110동(6층 앞동차단)</span></td>
+              <td><b>5~11층(골든 7~11층)</b><br><span style="color:var(--muted);font-size:10px;">101·102동은 26평형</span></td>
             </tr>
             <tr style="background:#f0fdf4;">
               <td><b>⭐ 둔산 녹원</b><br><span style="color:var(--muted);font-size:10px;">12층 · 12개동</span></td>
-              <td><b>전동 정남향! 105동(최고 로열)</b>, 101·103·111·112동(앞동)</td>
-              <td><b>6~11층 · 중간라인 우선</b><br><span style="color:var(--muted);font-size:10px;">중앙난방이라 사이드 외풍 주의</span></td>
+              <td><b>31평(6개동): ★101동(둔산초운동장뷰)·★105동(남측뻥뷰)</b> · 102동(선호) · 103·104·108동(내부)<br><span style="color:var(--red);font-size:10px;">23평(6개동): 106동(선호) / 109·110동 / ❌111·112·107동(대로소음)</span></td>
+              <td><b>5~11층 · 중간라인 우선</b><br><span style="color:var(--muted);font-size:10px;">SKT사옥(20층)은 105동 정남향 비간섭</span></td>
             </tr>
             <tr style="background:#f0fdf4;">
               <td><b>💰 경성큰마을</b><br><span style="color:var(--muted);font-size:10px;">15층 · 25개동</span></td>
