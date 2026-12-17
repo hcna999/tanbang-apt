@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17 15:46",
+  "updatedAt": "2026-12-17 16:26",
   "complexes": [
     {
       "key": "nokwon",
@@ -376,6 +376,32 @@
       "refText": "31평 11월실거래 5.99억(기준 5.85억) · 26평 4.56억 (매수선: 5층+ ≤6.2억)",
       "naverQ": "대전 서구 탄방동 한우리아파트",
       "listings": [
+        {
+          "livein": true,
+          "score": 7.8,
+          "verdict": "관심대안",
+          "py": 31,
+          "s2": 85,
+          "bld": "106동",
+          "fl": "7/12",
+          "floorTier": "ROYAL_7UP",
+          "isFiveUp": true,
+          "dongTier": "open",
+          "priceMan": 66000,
+          "priceTxt": "6.6억",
+          "refTxt": "5.85억",
+          "gapPct": 2,
+          "upsideEok": 1.4,
+          "upsidePct": 21,
+          "cashTxt": "1.67억",
+          "remodel": "수리",
+          "movein": "",
+          "agency": "힐스테이트가장최고",
+          "tel": "010-4949-3387",
+          "brokerCnt": 1,
+          "minDt": "26.12.17",
+          "desc": "실사진 I  밝고 인테리어된집 샤시교체 I 초등학교, 역세권 , 학군좋음"
+        },
         {
           "livein": true,
           "score": 7.6,
