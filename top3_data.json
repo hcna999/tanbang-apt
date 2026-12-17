@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15 02:06",
+  "updatedAt": "2026-12-17 10:46",
   "complexes": [
     {
       "key": "nokwon",
@@ -61,7 +61,7 @@
           "agency": "은하수",
           "tel": "042-489-0051",
           "brokerCnt": 5,
-          "minDt": "26.11.16",
+          "minDt": "26.12.01",
           "desc": "샷시포함 수리됨. 거실.방확장.남향이며 학군좋은 역세권 협의입주"
         },
         {
@@ -136,16 +136,16 @@
           "cashTxt": "1.22억",
           "remodel": "올수리",
           "movein": "협의입주",
-          "agency": "은하수",
-          "tel": "042-489-0051",
-          "brokerCnt": 7,
-          "minDt": "26.11.16",
-          "desc": "남향으로 앞이 트여 환하고 밝음.샷시교체.리모델링.방확장. 올수리 협의입주"
+          "agency": "녹원타운",
+          "tel": "042-472-3114",
+          "brokerCnt": 9,
+          "minDt": "26.11.19",
+          "desc": "샷시포함 올수리한 집으로 협의입주 가능.전망과 일조권 생활권이 좋은집."
         },
         {
           "livein": true,
-          "score": 8.6,
-          "verdict": "즉시검토",
+          "score": 8.4,
+          "verdict": "우선추천",
           "py": 31,
           "s2": 85,
           "bld": "102동",
@@ -157,16 +157,16 @@
           "priceTxt": "5.5억",
           "refTxt": "5.7억",
           "gapPct": -3,
-          "upsideEok": 2.9,
-          "upsidePct": 51,
-          "cashTxt": "1.32억",
-          "remodel": "수리",
+          "upsideEok": 2.7,
+          "upsidePct": 47,
+          "cashTxt": "1.47억",
+          "remodel": "",
           "movein": "협의입주",
-          "agency": "녹원다온",
-          "tel": "042-485-1480",
-          "brokerCnt": 4,
+          "agency": "녹원2",
+          "tel": "042-485-4321",
+          "brokerCnt": 6,
           "minDt": "26.12.11",
-          "desc": "협의입주가능,동라인좋음,샷시제외내부리모델링"
+          "desc": "로얄동  로얄라인으로  상태깨끗함  입주협의"
         },
         {
           "livein": true,
@@ -190,8 +190,8 @@
           "movein": "협의입주",
           "agency": "은하수",
           "tel": "042-489-0051",
-          "brokerCnt": 7,
-          "minDt": "26.11.16",
+          "brokerCnt": 8,
+          "minDt": "26.11.27",
           "desc": "남향. 수리함.중문설치.협의입주가능함.둔산학군. 올수리"
         },
         {
