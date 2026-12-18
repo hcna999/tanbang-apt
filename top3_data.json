@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18 08:46",
+  "updatedAt": "2026-12-18 09:06",
   "complexes": [
     {
       "key": "nokwon",
@@ -453,6 +453,32 @@
           "brokerCnt": 1,
           "minDt": "26.11.30",
           "desc": "거실확장 작은방 확장 탄방초학군 주인거주로 협의입주 가능합니다."
+        },
+        {
+          "livein": true,
+          "score": 3.7,
+          "verdict": "보통",
+          "py": 31,
+          "s2": 85,
+          "bld": "110동",
+          "fl": "6/6",
+          "floorTier": "TOP",
+          "isFiveUp": false,
+          "dongTier": "avoid",
+          "priceMan": 80000,
+          "priceTxt": "8억",
+          "refTxt": "5.85억",
+          "gapPct": 55,
+          "upsideEok": -1.5,
+          "upsidePct": -17,
+          "cashTxt": "3.33억",
+          "remodel": "",
+          "movein": "",
+          "agency": "JK",
+          "tel": "042-710-7072",
+          "brokerCnt": 1,
+          "minDt": "26.12.18",
+          "desc": ""
         }
       ]
     }
