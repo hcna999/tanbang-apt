@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18 11:46",
+  "updatedAt": "2026-12-18 15:26",
   "complexes": [
     {
       "key": "nokwon",
@@ -245,6 +245,32 @@
           "brokerCnt": 2,
           "minDt": "26.12.04",
           "desc": "실입주되는집o협의입주o샷시제외o주인거주 기본집"
+        },
+        {
+          "livein": true,
+          "score": 6.7,
+          "verdict": "보통",
+          "py": 23,
+          "s2": 60,
+          "bld": "112동",
+          "fl": "고/12",
+          "floorTier": "HIGH_VAGUE",
+          "isFiveUp": false,
+          "dongTier": "avoid",
+          "priceMan": 45000,
+          "priceTxt": "4.5억",
+          "refTxt": "3.98억",
+          "gapPct": 18,
+          "upsideEok": 1.5,
+          "upsidePct": 33,
+          "cashTxt": "0.96억",
+          "remodel": "올수리",
+          "movein": "협의입주",
+          "agency": "녹원2",
+          "tel": "042-485-4321",
+          "brokerCnt": 1,
+          "minDt": "26.12.18",
+          "desc": "트인뷰 샷시포함 예쁘게 올리모델링 입주협의"
         },
         {
           "livein": true,
