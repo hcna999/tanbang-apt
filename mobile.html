@@ -222,9 +222,9 @@ function detail(k){
  $('#dlg').innerHTML=`<div class="dh"><div><b id="dlgT">${esc(x.c)} ${x.py}평 ${esc(x.b)}</b><br><span class="sub">${esc(flTxt(x))}, 전용 ${x.m2}㎡</span></div><button data-close>닫기</button></div><div class="db">
 <h3>가격</h3><div class="top"><span class="price num">${eok(x.p)}</span><span class="verd"><b>${gapTxt(x)}</b></span></div>${ruler(x)}
 <p>적정가는 ${eok(x.fair)}이고 범위는 ${eok(x.lo)}에서 ${eok(x.hi)}입니다.</p>
-<p class="sub">${x.g==='C'?'최근 180일 안에 같은 면적의 실거래가 세 건이 안 돼서, 예전에 손으로 적어 둔 기준가를 함께 썼습니다. 참고만 하세요.':'같은 단지, 같은 면적의 최근 실거래를 5층 이상 기준으로 맞추고, 그 뒤 시세가 한 달에 1.7%씩 최대 두 달까지 올랐다고 보고 계산했습니다.'}${x.fa?` 이 매물은 층 때문에 ${-x.fa}%를 뺐습니다.`:''}${x.rc?` 수리 상태로 ${man(x.rc)}을 더했습니다.`:''}</p>
+<p class="sub">${x.g==='C'?'최근 180일 안에 같은 면적의 실거래가 세 건이 안 돼서, 예전에 손으로 적어 둔 기준가를 함께 썼습니다. 참고만 하세요.':'같은 단지, 같은 면적의 최근 실거래를 5층 이상 기준으로 맞추고, 그 뒤 시세가 한 달에 1.7%씩 최대 두 달까지 올랐다고 보고 계산했습니다.'}${x.g==='A'?' 과거 거래로 시험했을 때 실제 거래의 절반쯤이 이 범위에 들었습니다.':''}${x.fa?` 이 매물은 층 때문에 ${-x.fa}%를 뺐습니다.`:''}${x.rc?` 수리 상태로 ${man(x.rc)}을 더했습니다.`:''}</p>
 ${b.t.length?`<table class="num"><thead><tr><th>계약일</th><th>층</th><th>실거래가</th></tr></thead><tbody>${b.t.map(t=>`<tr><td>${esc(t[0])}</td><td>${esc(t[1])}층</td><td>${eok(t[2])}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">표시할 실거래가 없습니다.</p>'}
-<p class="sub">${D.tradeLast?`이 사이트의 실거래는 ${md(D.tradeLast)} 계약분까지입니다. `:''}그 뒤 거래는 아래에서 바로 확인하세요.</p><div class="act">${links(x,'btn')}</div>
+<p class="sub">${D.tradeLast?`이 사이트의 실거래는 ${md(D.tradeLast)} 계약분까지입니다. `:''}신고 기한이 계약 후 30일이라 최근 거래가 빠져 있을 수 있습니다. 아래에서 바로 확인하세요.</p><div class="act">${links(x,'btn')}</div>
 ${x.h.length?`<h3>호가 변화</h3><table class="num"><tbody>${x.h.map(h=>`<tr><td>${esc(h[0])}</td><td>${eok(h[1])}</td></tr>`).join('')}</tbody></table>`:''}
 <h3>필요한 돈</h3><table class="num"><tbody><tr><td>매매가</td><td>${eok(x.p)}</td></tr><tr><td>대출 (${Math.round(D.ltv*100)}% 기준)</td><td>${eok(x.loan)}</td></tr><tr><td>세금과 중개보수</td><td>${man(x.cash-(x.p-x.loan)-x.rep)}</td></tr><tr><td>예상 수리비</td><td>${x.rep?man(x.rep):'없음'}</td></tr><tr><td><b>필요현금</b></td><td><b>${eok(x.cash)}</b></td></tr><tr><td>월 상환액 (${D.years}년, 연 ${D.rate}% 가정)</td><td>${x.pay}만원</td></tr></tbody></table>
 <h3>점수 ${x.s.toFixed(1)} / 10</h3>${P.map(p=>`<div class="pt"><span>${p[0]}</span><span class="bar"><i style="width:${p[1]/p[2]*100}%"></i></span><span class="num">${p[1].toFixed(1)} / ${p[2]}</span></div>`).join('')}
@@ -321,7 +321,7 @@ const FI={max:'#fMax',py:'#fPy',cx:'#fCx',sort:'#fSort',fl:'#fFl',re:'#fRe',ev:'
   $('#fCx').insertAdjacentHTML('beforeend',Object.keys(D.cx).sort((a,b)=>a.localeCompare(b,'ko')).map(c=>`<option>${esc(c)}</option>`).join(''));
   for(const[k,s]of Object.entries(FI)){const e=$(s),c=e.type==='checkbox';if(c)e.checked=!!F[k];else{e.value=String(F[k]);if(e.selectedIndex<0){e.selectedIndex=0;F[k]=k==='max'?+e.value:e.value}}
    e.addEventListener('change',()=>{F[k]=c?e.checked:k==='max'?+e.value:e.value;store.set('f',F);shown=30;render()})}
-  $('#foot').innerHTML=`<p>적정가와 점수는 후보를 좁히기 위한 계산값이며 매수 권유가 아닙니다. 과거 자료로 확인했을 때 먼저 사라진 매물을 가려낸 것은 적정가와의 차이였고, 총점이 더 잘 맞는다는 근거는 아직 없습니다.</p><p>필요현금은 대출 ${Math.round(D.ltv*100)}%를 가정한 추정값입니다. 실제 한도와 금리는 은행에서, 세금은 세무 전문가에게 확인하세요.</p><p>지도 자료 © OpenStreetMap contributors (ODbL). 매물은 네이버 부동산 광고 기준이며 이미 거래됐을 수 있습니다.</p>`;
+  $('#foot').innerHTML=`<p>적정가와 점수는 후보를 좁히기 위한 계산값이며 매수 권유가 아닙니다. 과거 자료로 확인했을 때 먼저 사라진 매물을 가려낸 것은 적정가와의 차이였고, 총점이 더 잘 맞는다는 근거는 아직 없습니다.</p><p>필요현금은 대출 ${Math.round(D.ltv*100)}%를 가정한 추정값입니다. 실제 한도와 금리는 은행에서, 세금은 세무 전문가에게 확인하세요.</p><p>지도 자료 © OpenStreetMap contributors (ODbL). 실거래는 국토교통부 공개 자료이고, 매물은 네이버 부동산 광고 기준이며 이미 거래됐을 수 있습니다.</p>`;
   const h=location.hash.slice(1);if(h.startsWith('cmp=')){cmp=h.slice(4).split('~').map(s=>{try{return decodeURIComponent(s)}catch(e){return''}}).filter(Boolean).slice(0,4);view='cmp'}else if(['today','list','cmp','map'].includes(h))view=h;
   render();loadMap().catch(()=>{});
  }catch(e){$('#stamp').textContent='';$('#msg').innerHTML=`<p class="warn">매물 자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>`;console.error(e)}
