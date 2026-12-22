@@ -53,6 +53,7 @@ nav .cnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;bac
 .btn.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
 .empty{padding:28px 16px;text-align:center;color:var(--ink2);border:1px dashed var(--axis);border-radius:12px;margin-top:12px}
 .empty .btn{display:inline-flex;margin-top:12px;flex:none}
+.pf{margin-top:18px}.pf h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0}
 /* 비교 */
 .cmp{--n:2;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .cmp .row{border-top:1px solid var(--line);padding:8px 6px 10px}
@@ -110,7 +111,8 @@ footer{margin:32px 0 16px;padding-top:12px;border-top:1px solid var(--line);font
 <select id="fMax" aria-label="매매가"><option value="0">모든 가격</option><option value="40000">4억 이하</option><option value="50000">5억 이하</option><option value="60000">6억 이하</option><option value="70000">7억 이하</option></select>
 <select id="fPy" aria-label="평형"><option value="">모든 평형</option><option value="0-25">25평 이하</option><option value="26-29">26~29평</option><option value="30-34">30~34평</option><option value="35-99">35평 이상</option></select>
 <select id="fCx" aria-label="단지"><option value="">모든 단지</option></select>
-<select id="fSort" aria-label="정렬"><option value="s">점수 높은 순</option><option value="gap">적정가보다 싼 순</option><option value="cash">필요현금 적은 순</option><option value="p">가격 낮은 순</option></select>
+<select id="fSort" aria-label="정렬"><option value="pf">선호 단지 먼저</option><option value="s">점수 높은 순</option><option value="gap">적정가보다 싼 순</option><option value="cash">필요현금 적은 순</option><option value="p">가격 낮은 순</option></select>
+<label><input type="checkbox" id="fPf">선호 단지만</label>
 <label><input type="checkbox" id="fFl">1층·탑층 빼기</label>
 <label><input type="checkbox" id="fRe">재건축 단지만</label>
 <label><input type="checkbox" id="fEv">실거래 근거 있는 것만</label>
@@ -131,7 +133,7 @@ footer{margin:32px 0 16px;padding-top:12px;border-top:1px solid var(--line);font
 const $=s=>document.querySelector(s),MAPV='261222';
 let D=null,BY={},M=null,view='today',shown=30,map=null,layer=null,sel=null;
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('tb_'+k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('tb_'+k,JSON.stringify(v))}catch(e){}}};
-let cmp=store.get('cmp',[]),F=Object.assign({max:0,py:'',cx:'',sort:'s',fl:false,re:false,ev:false},store.get('f',{}));
+let cmp=store.get('cmp',[]),F=Object.assign({max:0,py:'',cx:'',sort:'pf',pf:false,fl:false,re:false,ev:false},store.get('f2',{}));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eok=m=>{const n=Math.round(m/100)/100;return (Object.is(n,-0)?0:n)+'억'};
 const man=m=>Math.abs(m)>=10000?eok(m):m.toLocaleString('ko-KR')+'만원';
@@ -150,6 +152,7 @@ const links=(x,cls)=>real(x).map(l=>`<a ${cls?`class="${cls}" `:''}target="_blan
 const ev=x=>x.g==='C'?'최근 실거래가 부족한 참고값':`최근 실거래 ${base(x).n}건 기준`;
 function tags(x){
  const c=D.cx[x.c]||{},t=[];
+ if(tier(x.c)<99)t.push(`<span class="tag on">선호 ${esc(D.pref[tier(x.c)][0])}</span>`);
  if(x.dr)t.push(`<span class="tag on">${man(-x.dr)} 내림</span>`);
  if(x.nw)t.push('<span class="tag on">새 매물</span>');
  if(!c.new&&c.stage&&c.stage!=='진행 상황 미확인')t.push(`<span class="tag">재건축 ${esc(c.stage)}</span>`);
@@ -171,21 +174,29 @@ function match(x,all=true){
  if(!all)return true;
  if(F.py){const[a,b]=F.py.split('-').map(Number);if(x.py<a||x.py>b)return false}
  if(F.cx&&view!=='map'&&x.c!==F.cx)return false;
+ if(F.pf&&tier(x.c)>98)return false;
  if(F.fl&&(x.ft==='FIRST'||x.ft==='TOP'))return false;
  if(F.re&&(D.cx[x.c]||{}).new)return false;
  if(F.ev&&x.g==='C')return false;
  return true;
 }
-const SORT={s:(a,b)=>b.s-a.s||a.gap-b.gap,gap:(a,b)=>a.gap-b.gap,cash:(a,b)=>a.cash-b.cash,p:(a,b)=>a.p-b.p};
-function picks(n=5,per=2){const c={},o=[];for(const x of D.items){if(x.why.length||!match(x,false))continue;if((c[x.c]=(c[x.c]||0)+1)<=per)o.push(x);if(o.length>=n)break}return o}
+const tier=c=>{const i=D.pref.findIndex(p=>p[1].includes(c));return i<0?99:i},okp=x=>!x.why.some(w=>w!=='적정가보다 비쌈');
+const SORT={pf:(a,b)=>tier(a.c)-tier(b.c)||b.s-a.s||a.gap-b.gap,s:(a,b)=>b.s-a.s||a.gap-b.gap,gap:(a,b)=>a.gap-b.gap,cash:(a,b)=>a.cash-b.cash,p:(a,b)=>a.p-b.p};
+function picks(n=5,per=2){const c={},o=[];for(const x of D.items){if(x.why.length||tier(x.c)<99||!match(x,false))continue;if((c[x.c]=(c[x.c]||0)+1)<=per)o.push(x);if(o.length>=n)break}return o}
+const stn=c=>{const s=(D.cx[c]||{}).st;return s?`${esc(s[0])}역 ${s[1].toLocaleString('ko-KR')}m`:'자료 없음'};
+const best=(c,n)=>D.items.filter(x=>x.c===c&&match(x,false)&&okp(x)).slice(0,n);
+const reps=()=>D.pref.flatMap(p=>p[1]).flatMap(c=>best(c,1)).slice(0,4);
+function prefBlock(c,t,n){
+ const all=D.items.filter(x=>x.c===c&&match(x,false)),u=all.filter(okp),low=u.filter(x=>x.gap<=0).length,b=u.reduce((m,x)=>!m||x.gap<m.gap?x:m,null),show=best(c,n);
+ const m=!all.length?'지금 조건에 맞는 매물이 없습니다.':!b?'층과 동 조건까지 맞는 매물은 지금 없습니다.':low?`적정가 이하 매물이 ${low}건 있습니다.`:`적정가 이하 매물은 아직 없습니다. 가장 가까운 매물은 ${esc(b.b)} ${esc(flTxt(b).split(' / ')[0])}이고 적정가보다 ${man(b.p-b.fair)} 비쌉니다.`;
+ return `<div class="pf"><h3><b>${esc(c)}</b> <span class="tag on">${esc(t)}</span><span class="sub">${D.cx[c]?stn(c):''}</span></h3><p class="sub">${m}</p>${show.length?cards(show):''}${all.length>show.length?`<div class="act"><button class="btn" data-cxall="${esc(c)}">${esc(c)} 매물 ${all.length}건 모두 보기</button></div>`:''}</div>`;
+}
 function vToday(){
- const p=picks(),pk=new Set(p.map(x=>x.k)),rest=D.items.filter(x=>match(x,false)&&!pk.has(x.k)&&!x.why.some(w=>w!=='적정가보다 비쌈'));
- const dr=rest.filter(x=>x.dr).sort((a,b)=>a.dr/a.p-b.dr/b.p).slice(0,6),dk=new Set(dr.map(x=>x.k)),nw=rest.filter(x=>x.nw&&!dk.has(x.k)).slice(0,6);
- const seen=new Set([...p,...dr,...nw].map(x=>x.k)),pf=Object.keys(D.cx).filter(c=>D.cx[c].pref).map(c=>D.items.find(x=>x.c===c&&match(x,false)&&!x.why.some(w=>w!=='적정가보다 비쌈'))).filter(x=>x&&!seen.has(x.k));
- $('#v-today').innerHTML=`<h2>먼저 볼 매물</h2><p class="sub">모든 단지에서 층과 동, 가격 조건을 통과한 매물을 점수순으로 골랐습니다. 한 단지에서 두 건까지만 넣습니다.</p>`+(p.length?cards(p)+(p.length>1?`<div class="act"><button class="btn" data-cmpset="${esc(JSON.stringify(p.slice(0,4).map(x=>x.k)))}">위 ${Math.min(4,p.length)}건 나란히 비교하기</button></div>`:''):'<div class="empty">조건에 맞는 매물이 없습니다. 가격 조건을 바꿔 보세요.</div>')
+ const rp=reps(),pb=D.pref.map(([t,cs],i)=>cs.map(c=>prefBlock(c,t,i<D.pref.length-1?2:1)).join('')).join(''),p=picks(3,1),pk=new Set([...p,...D.pref.flatMap(([,cs],i)=>cs.flatMap(c=>best(c,i<D.pref.length-1?2:1)))].map(x=>x.k)),rest=D.items.filter(x=>match(x,false)&&!pk.has(x.k)&&!x.why.some(w=>w!=='적정가보다 비쌈'));
+ const dr=rest.filter(x=>x.dr).sort((a,b)=>tier(a.c)-tier(b.c)||a.dr/a.p-b.dr/b.p).slice(0,6),dk=new Set(dr.map(x=>x.k)),nw=rest.filter(x=>x.nw&&!dk.has(x.k)).sort((a,b)=>tier(a.c)-tier(b.c)).slice(0,6);
+ $('#v-today').innerHTML=`<h2>선호 단지</h2><p class="sub">층과 동 조건이 맞는 매물을 점수순으로 보여 드립니다. 적정가보다 비싸도 빼지 않고 얼마나 차이 나는지 적었습니다. 역까지는 단지 가운데에서 잰 직선거리입니다.</p>${pb}`+(rp.length>1?`<div class="act"><button class="btn on" data-cmpset="${esc(JSON.stringify(rp.map(x=>x.k)))}">선호 단지 대표 매물 ${rp.length}건 나란히 비교하기</button></div>`:'')+`<h2>다른 단지에서 먼저 볼 매물</h2><p class="sub">나머지 단지에서 층과 동, 가격 조건을 통과한 매물을 점수순으로 골랐습니다. 비교용으로 세 단지만 넣습니다.</p>`+(p.length?cards(p)+(p.length>1?`<div class="act"><button class="btn" data-cmpset="${esc(JSON.stringify(p.slice(0,4).map(x=>x.k)))}">위 ${Math.min(4,p.length)}건 나란히 비교하기</button></div>`:''):'<div class="empty">조건에 맞는 매물이 없습니다. 가격 조건을 바꿔 보세요.</div>')
  +(dr.length?`<h2>최근 가격을 내린 매물</h2><p class="sub">2주 안에 호가가 내려간 것이 확인된 매물입니다.</p>${cards(dr)}`:'')
- +(nw.length?`<h2>새로 나온 매물</h2><p class="sub">3일 안에 처음 확인된 매물입니다.</p>${cards(nw)}`:'')
- +(pf.length?`<h2>관심 단지</h2><p class="sub">${Object.keys(D.cx).filter(c=>D.cx[c].pref).map(esc).join(', ')}에서 점수가 가장 높은 매물입니다.</p>${cards(pf)}`:'');
+ +(nw.length?`<h2>새로 나온 매물</h2><p class="sub">3일 안에 처음 확인된 매물입니다.</p>${cards(nw)}`:'');
 }
 function vList(){
  const a=D.items.filter(x=>match(x)).sort(SORT[F.sort]||SORT.s);
@@ -193,7 +204,7 @@ function vList(){
 }
 function vCmp(){
  const X=cmp.map(k=>BY[k]).filter(Boolean),gone=cmp.length-X.length,el=$('#v-cmp');
- if(!X.length){el.innerHTML=`<div class="empty">비교할 매물을 담아 주세요. 네 건까지 나란히 볼 수 있습니다.${gone?`<br>담아 둔 ${gone}건은 광고가 내려갔습니다.`:''}<br><button class="btn" data-cmpset="${esc(JSON.stringify(picks(4).map(x=>x.k)))}">먼저 볼 매물로 비교하기</button></div>`;return}
+ if(!X.length){el.innerHTML=`<div class="empty">비교할 매물을 담아 주세요. 네 건까지 나란히 볼 수 있습니다.${gone?`<br>담아 둔 ${gone}건은 광고가 내려갔습니다.`:''}<br><button class="btn" data-cmpset="${esc(JSON.stringify(reps().map(x=>x.k)))}">선호 단지 대표 매물로 비교하기</button></div>`;return}
  const row=(l,fn,best,bl)=>{let b=null;if(best&&X.length>1){const v=X.map(best),m=Math.min(...v);if(v.filter(q=>q===m).length===1)b=v.map(q=>q===m)}
   return `<div class="row"><div class="lab">${l}</div><div class="cells">${X.map((x,i)=>`<div class="num ${b&&b[i]?'best':''}" data-b="${bl||''}">${fn(x)}</div>`).join('')}</div></div>`};
  const c=x=>D.cx[x.c]||{};
@@ -205,6 +216,8 @@ function vCmp(){
  +row(`필요현금 (대출 ${Math.round(D.ltv*100)}%)`,x=>eok(x.cash)+(x.rep?`<br><span class="sub">수리비 ${man(x.rep)} 포함</span>`:''),x=>x.cash,'가장 적음')
  +row('월 상환액',x=>x.pay+'만원',x=>x.pay,'가장 적음')
  +row('전용면적',x=>x.m2+'㎡')
+ +row('가까운 역 (직선거리)',x=>stn(x.c),x=>(c(x).st||[0,1e9])[1],'가장 가까움')
+ +row('동 메모',x=>esc((c(x).dn||{})[x.b]||'없음'))
  +row('수리 상태',x=>esc(x.rm||'광고에 없음'))
  +row('입주',x=>esc(x.mv||'광고에 없음'))
  +row('재건축',x=>c(x).new?'대상 아님':`${esc(c(x).stage)}<br><span class="sub">${esc(c(x).zone)}</span>`)
@@ -228,6 +241,7 @@ ${b.t.length?`<table class="num"><thead><tr><th>계약일</th><th>층</th><th>�
 ${x.h.length?`<h3>호가 변화</h3><table class="num"><tbody>${x.h.map(h=>`<tr><td>${esc(h[0])}</td><td>${eok(h[1])}</td></tr>`).join('')}</tbody></table>`:''}
 <h3>필요한 돈</h3><table class="num"><tbody><tr><td>매매가</td><td>${eok(x.p)}</td></tr><tr><td>대출 (${Math.round(D.ltv*100)}% 기준)</td><td>${eok(x.loan)}</td></tr><tr><td>세금과 중개보수</td><td>${man(x.cash-(x.p-x.loan)-x.rep)}</td></tr><tr><td>예상 수리비</td><td>${x.rep?man(x.rep):'없음'}</td></tr><tr><td><b>필요현금</b></td><td><b>${eok(x.cash)}</b></td></tr><tr><td>월 상환액 (${D.years}년, 연 ${D.rate}% 가정)</td><td>${x.pay}만원</td></tr></tbody></table>
 <h3>점수 ${x.s.toFixed(1)} / 10</h3>${P.map(p=>`<div class="pt"><span>${p[0]}</span><span class="bar"><i style="width:${p[1]/p[2]*100}%"></i></span><span class="num">${p[1].toFixed(1)} / ${p[2]}</span></div>`).join('')}
+${(c.dn||{})[x.b]?`<h3>${esc(x.b)} 메모</h3><p>${esc(c.dn[x.b])}</p><p class="sub">예전에 정리해 둔 기록입니다. 집을 볼 때 직접 확인하세요.</p>`:''}
 <h3>재건축</h3><p>${c.new?'재건축 대상이 아닌 신축급 단지입니다.':`${c.zone?esc(c.zone)+', ':''}${esc(c.stage)}. 용적률은 ${c.far}%입니다.`}</p>
 ${x.sn?`<details><summary>재건축 뒤 차익 가정 계산</summary><table class="num"><tbody><tr><td>보수적으로 볼 때</td><td>${eok(x.sn.low)}</td></tr><tr><td>기준</td><td>${eok(x.sn.base)}</td></tr><tr><td>낙관적으로 볼 때</td><td>${eok(x.sn.high)}</td></tr></tbody></table><p class="sub">새 아파트 시세와 분담금을 모두 가정한 값이라 실제와 크게 다를 수 있습니다. 10년 넘게 걸릴 수 있고, 기간과 이자는 넣지 않았습니다. 점수에는 쓰지 않습니다.</p></details>`:''}
 <h3>광고 내용</h3><p class="quote">${esc(x.ds||'설명 없음')}</p><p class="sub">${esc(x.ag)}${x.bc>1?` 외 ${x.bc-1}곳`:''}${x.dt0?`, 첫 등록 ${esc(x.dt0)}`:''}</p>
@@ -278,7 +292,7 @@ function draw(){
   const hasD=Object.keys(o.d).length>0;
   if(!near||!hasD||z<17){
    const top=near&&hasD?[Math.max(...o.a.flat().map(q=>q[0]))+18*360/256/2**z,o.c[1]]:o.c,on=sel&&sel.c===c&&!sel.d;
-   todo.push([on?0:g?1:3,g?bestGap(g.all):99,top,c+(g?'0000':''),g?`<span class="pill ${on?'sel':''}"><i style="background:${col(bestGap(g.all))}"></i>${esc(c)}${near&&hasD?` ${g.all.length}건`:` <em class="num">${eok(low(g.all).p)}</em>`}</span>`:`<span class="pill none">${esc(c)}</span>`,`<span class="pin" style="background:${g?col(bestGap(g.all)):css('--m-bld')}"></span>`,g?800:0,()=>pick(c,null,true)]);
+   todo.push([on?0:g?1:3,g?bestGap(g.all):99,top,(tier(c)<99?'★ ':'')+c+(g?'0000':''),g?`<span class="pill ${on?'sel':''}"><i style="background:${col(bestGap(g.all))}"></i>${tier(c)<99?'★ ':''}${esc(c)}${near&&hasD?` ${g.all.length}건`:` <em class="num">${eok(low(g.all).p)}</em>`}</span>`:`<span class="pill none">${esc(c)}</span>`,`<span class="pin" style="background:${g?col(bestGap(g.all)):css('--m-bld')}"></span>`,g?800:0,()=>pick(c,null,true)]);
   }
  }
  todo.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(t=>place(t[2],t[3],t[4],t[5],t[6],t[7],!t[0]));
@@ -296,7 +310,7 @@ function render(){
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
  ['today','list','cmp','map'].forEach(v=>$('#v-'+v).hidden=v!==view);
  $('#filters').hidden=view==='cmp';$('#msg').hidden=view==='map';
- for(const[i,vs]of[['#fPy','list map'],['#fCx','list'],['#fSort','list'],['#fFl','list map'],['#fRe','list map'],['#fEv','list map']]){const e=$(i);(e.type==='checkbox'?e.parentNode:e).hidden=!vs.split(' ').includes(view)}
+ for(const[i,vs]of[['#fPy','list map'],['#fCx','list'],['#fSort','list'],['#fPf','list map'],['#fFl','list map'],['#fRe','list map'],['#fEv','list map']]){const e=$(i);(e.type==='checkbox'?e.parentNode:e).hidden=!vs.split(' ').includes(view)}
  const n=cmp.filter(k=>BY[k]).length;$('#cnt').textContent=n;$('#cnt').hidden=!n;
  ({today:vToday,list:vList,cmp:vCmp,map:vMap})[view]();
 }
@@ -306,11 +320,12 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button,a');if(e.target===$('#dlg')){$('#dlg').close();return}if(!t)return;const s=t.dataset;
  if(s.v)go(s.v);else if(s.open)detail(s.open);else if(s.cmp)toggle(s.cmp);else if('close'in s)$('#dlg').close();
  else if(s.cmpset){cmp=JSON.parse(s.cmpset);store.set('cmp',cmp);go('cmp')}
+ else if(s.cxall){F.cx=s.cxall;$('#fCx').value=F.cx;shown=30;go('list')}
  else if(t.id==='more'){shown+=30;vList()}else if(t.id==='clr'){cmp=[];store.set('cmp',cmp);render()}
  else if(t.id==='allcx'){sel.d=null;draw();mapList()}
  else if(t.id==='share'){const u=location.origin+location.pathname+'#cmp='+cmp.filter(k=>BY[k]).map(encodeURIComponent).join('~');if(navigator.share)navigator.share({title:'매물 비교',url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{t.textContent='주소를 복사했습니다'},()=>prompt('주소를 복사하세요',u));else prompt('주소를 복사하세요',u)}
 });
-const FI={max:'#fMax',py:'#fPy',cx:'#fCx',sort:'#fSort',fl:'#fFl',re:'#fRe',ev:'#fEv'};
+const FI={max:'#fMax',py:'#fPy',cx:'#fCx',sort:'#fSort',pf:'#fPf',fl:'#fFl',re:'#fRe',ev:'#fEv'};
 (async()=>{
  try{
   const r=await fetch('top3_data.json?t='+Date.now());if(!r.ok)throw Error(r.status);D=await r.json();
@@ -318,9 +333,9 @@ const FI={max:'#fMax',py:'#fPy',cx:'#fCx',sort:'#fSort',fl:'#fFl',re:'#fRe',ev:'
   $('#stamp').textContent=`매물 ${D.updatedAt} 확인, 바로 입주할 수 있는 ${eok(D.under)} 미만 ${D.items.length}건`;
   const old=D.tradeLast?Math.floor((Date.now()-Date.parse(D.tradeLast))/864e5):999;
   if(old>30)$('#msg').innerHTML=`<p class="warn">적정가에 쓴 실거래가 ${md(D.tradeLast)} 계약분까지입니다. 그 뒤 거래는 매물의 근거 보기에서 호갱노노나 네이버 부동산을 열어 확인하세요.</p>`;
-  $('#fCx').insertAdjacentHTML('beforeend',Object.keys(D.cx).sort((a,b)=>a.localeCompare(b,'ko')).map(c=>`<option>${esc(c)}</option>`).join(''));
+  const op=a=>a.map(c=>`<option>${esc(c)}</option>`).join('');$('#fCx').insertAdjacentHTML('beforeend',`<optgroup label="선호 단지">${op(D.pref.flatMap(p=>p[1]).filter(c=>D.cx[c]))}</optgroup><optgroup label="다른 단지">${op(Object.keys(D.cx).filter(c=>tier(c)>98).sort((a,b)=>a.localeCompare(b,'ko')))}</optgroup>`);
   for(const[k,s]of Object.entries(FI)){const e=$(s),c=e.type==='checkbox';if(c)e.checked=!!F[k];else{e.value=String(F[k]);if(e.selectedIndex<0){e.selectedIndex=0;F[k]=k==='max'?+e.value:e.value}}
-   e.addEventListener('change',()=>{F[k]=c?e.checked:k==='max'?+e.value:e.value;store.set('f',F);shown=30;render()})}
+   e.addEventListener('change',()=>{F[k]=c?e.checked:k==='max'?+e.value:e.value;store.set('f2',F);shown=30;render()})}
   $('#foot').innerHTML=`<p>적정가와 점수는 후보를 좁히기 위한 계산값이며 매수 권유가 아닙니다. 과거 자료로 확인했을 때 먼저 사라진 매물을 가려낸 것은 적정가와의 차이였고, 총점이 더 잘 맞는다는 근거는 아직 없습니다.</p><p>필요현금은 대출 ${Math.round(D.ltv*100)}%를 가정한 추정값입니다. 실제 한도와 금리는 은행에서, 세금은 세무 전문가에게 확인하세요.</p><p>지도 자료 © OpenStreetMap contributors (ODbL). 실거래는 국토교통부 공개 자료이고, 매물은 네이버 부동산 광고 기준이며 이미 거래됐을 수 있습니다.</p>`;
   const h=location.hash.slice(1);if(h.startsWith('cmp=')){cmp=h.slice(4).split('~').map(s=>{try{return decodeURIComponent(s)}catch(e){return''}}).filter(Boolean).slice(0,4);view='cmp'}else if(['today','list','cmp','map'].includes(h))view=h;
   render();loadMap().catch(()=>{});
