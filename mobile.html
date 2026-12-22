@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>녹원 · 산호 · 한우리 실입주 매물 & 뻥뷰 지도</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --sub: #334155;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --navy: #0f172a;
+    --blue: #1d4ed8;
+    --blue-bg: #eff6ff;
+    --green: #047857;
+    --green-bg: #ecfdf5;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+    padding-bottom: 76px;
+    font-size: 14px;
+    word-break: keep-all;
+  }
+
+  /* Sticky Top Header + 3-Complex Segmented Switcher */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    padding: 12px 14px 10px;
+    box-shadow: 0 2px 10px rgba(15,23,42,0.22);
+  }
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .top-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+  .top-meta { font-size: 11px; color: #93c5fd; font-weight: 600; }
+  .ppt-btn {
+    color: #ecfdf5;
+    background: rgba(5, 150, 105, 0.35);
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 99px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .seg-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(255,255,255,0.08);
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 8px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .seg-btn .cnt {
+    font-size: 10.5px;
+    font-weight: 700;
+    opacity: 0.85;
+    display: block;
+    margin-top: 1px;
+  }
+  .seg-btn.active {
+    background: #ffffff;
+    color: var(--navy);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  /* Main Container */
+  .wrap { max-width: 680px; margin: 0 auto; padding: 12px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px;
+    margin-bottom: 11px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+  }
+  .spec-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .spec-name { font-size: 16px; font-weight: 800; }
+  .pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+  .pill-green { background: var(--green-bg); color: var(--green); }
+  .pill-blue { background: var(--blue-bg); color: var(--blue); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber); }
+  .pill-red { background: var(--red-bg); color: var(--red); }
+  .pill-gray { background: #f1f5f9; color: #475569; }
+
+  .spec-line { font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+  .spec-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    color: var(--sub);
+    line-height: 1.5;
+    margin-top: 6px;
+  }
+
+  /* Map Box */
+  .map-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .mode-group { display: flex; gap: 4px; }
+  .mode-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--sub);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .mode-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .ext-links { display: flex; gap: 5px; }
+  .ext-links a {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0369a1;
+    background: #e0f2fe;
+    padding: 4px 8px;
+    border-radius: 6px;
+    text-decoration: none;
+  }
+  .map-frame {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    background: #0f172a;
+    cursor: zoom-in;
+  }
+  .map-frame img { width: 100%; height: auto; display: block; }
+  .map-hint { font-size: 11px; color: var(--muted); text-align: right; margin-top: 4px; }
+
+  /* Filter Controls */
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .f-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--sub);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+  }
+  .f-btn.active {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+  .dong-row {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .d-chip {
+    flex: 0 0 auto;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--sub);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .d-chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+  /* Listing Item Card */
+  .u-card {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 9px;
+    background: #fff;
+  }
+  .u-card.tier-s { border-color: #10b981; background: #f8fffb; }
+  .u-card.tier-a { border-color: #93c5fd; background: #f8fbff; }
+  .u-card.tier-avoid { border-color: #fecaca; background: #fffafa; }
+
+  .u-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .u-title { font-size: 15px; font-weight: 800; color: var(--ink); }
+  .u-price { font-size: 17px; font-weight: 900; color: var(--blue); white-space: nowrap; }
+  .u-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 7px; }
+  .u-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+  .b-score-s { background: #047857; color: #fff; }
+  .b-score-a { background: #1d4ed8; color: #fff; }
+  .b-score-b { background: #475569; color: #fff; }
+  .b-open { background: #dcfce7; color: #065f46; border: 1px solid #86efac; }
+  .b-royal { background: #dbeafe; color: #1e40af; }
+  .b-avoid { background: #fee2e2; color: #991b1b; }
+  .b-5up { background: #fef3c7; color: #92400e; }
+  .b-rem { background: #f3e8ff; color: #6b21a8; }
+
+  .u-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    margin-bottom: 7px;
+    font-size: 11px;
+  }
+  .u-metrics .ml { color: var(--muted); display: block; font-size: 10px; }
+  .u-metrics .mv { font-weight: 800; color: var(--ink); }
+
+  .u-desc { font-size: 12px; color: var(--sub); line-height: 1.45; margin-bottom: 8px; }
+  .u-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 7px;
+    border-top: 1px dashed var(--border);
+  }
+  .u-broker { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .u-call {
+    background: var(--navy);
+    color: #fff;
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 6px 11px;
+    border-radius: 7px;
+    white-space: nowrap;
+  }
+  .empty-box {
+    text-align: center;
+    padding: 20px 12px;
+    color: var(--muted);
+    font-size: 12.5px;
+    background: #f8fafc;
+    border-radius: 10px;
+    border: 1px dashed #cbd5e1;
+  }
+
+  /* Fullscreen Zoom Lightbox for Map */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.92);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 100%; max-height: 92vh; border-radius: 8px; }
+  .lb-close {
+    position: fixed;
+    top: 14px; right: 14px;
+    background: #fff;
+    color: #0f172a;
+    border: none;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 99px;
+    cursor: pointer;
+  }
+
+  /* Bottom Bar */
+  .bot-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 6px 10px 10px;
+    z-index: 90;
+    box-shadow: 0 -3px 10px rgba(15,23,42,0.06);
+  }
+  .bot-btn {
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    padding: 7px 4px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .bot-btn.active { background: var(--blue-bg); color: var(--blue); }
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="top-row">
+    <div>
+      <div class="top-title">녹원 · 산호 · 한우리 매물 &amp; 지도</div>
+      <div class="top-meta" id="updated-at">업데이트 확인 중...</div>
+    </div>
+  </div>
+  <div class="seg-tabs" id="seg-tabs"></div>
+</header>
+
+<main class="wrap" id="panels-root"></main>
+
+<div class="lightbox" id="lightbox" onclick="closeZoom()">
+  <button type="button" class="lb-close" onclick="closeZoom()">✕ 닫기</button>
+  <img id="lb-img" src="" alt="지도 확대">
+</div>
+
+<nav class="bot-bar" id="bot-bar"></nav>
+
+<script>
+const INLINE_DATA = {"updatedAt": "2026-12-22 14:46", "complexes": [{"key": "nokwon", "name": "녹원", "full": "둔산 녹원아파트", "badge": "★최선호 1순위", "spec": "1,200세대 · 최고 12층 · 용적률 181% · 중앙난방 · 통합 12구역", "pySummary": "31평(6개동: 101~105·108동) / 23평(6개동: 106·107·109~112동)", "royalSummary": "★뻥뷰1순위: 101동(둔산초 운동장 오픈뷰)·105동(남측 저층상가 영구뻥뷰) | ●준1순위: 102·106동 | ❌비선호: 111·112·107동", "refText": "31평 11월실거래 5.78~5.85억(기준 5.70억) · 23평 12월 3.98억", "naverQ": "대전 서구 둔산동 녹원아파트", "listings": [{"livein": true, "score": 9.7, "verdict": "즉시검토", "py": 31, "s2": 85, "bld": "101동", "fl": "5/12", "floorTier": "FIVE_UP", "isFiveUp": true, "dongTier": "open", "priceMan": 59000, "priceTxt": "5.9억", "refTxt": "5.7억", "gapPct": -7, "upsideEok": 3.3, "upsidePct": 56, "cashTxt": "1.26억", "remodel": "올수리", "movein": "협의입주", "agency": "녹원2", "tel": "042-485-4321", "brokerCnt": 3, "minDt": "26.11.25", "desc": "최근  내외부 샷시포함  올리모델링  입주협의"}, {"livein": true, "score": 9.6, "verdict": "즉시검토", "py": 31, "s2": 85, "bld": "105동", "fl": "7/12", "floorTier": "ROYAL_7UP", "isFiveUp": true, "dongTier": "open", "priceMan": 58000, "priceTxt": "5.8억", "refTxt": "5.7억", "gapPct": -8, "upsideEok": 3.3, "upsidePct": 55, "cashTxt": "1.39억", "remodel": "수리", "movein": "협의입주", "agency": "은하수대성", "tel": "042-487-7766", "brokerCnt": 1, "minDt": "26.12.17", "desc": "앞동이라 전망좋음,로얄동 로얄층,내부 수리깨끗,입주가능"}, {"livein": true, "score": 9.5, "verdict": "즉시검토", "py": 31, "s2": 85, "bld": "102동", "fl": "5/12", "floorTier": "FIVE_UP", "isFiveUp": true, "dongTier": "royal", "priceMan": 59000, "priceTxt": "5.9억", "refTxt": "5.7억", "gapPct": -5, "upsideEok": 3.2, "upsidePct": 54, "cashTxt": "1.26억", "remodel": "올수리", "movein": "협의입주", "agency": "은하수", "tel": "042-489-0051", "brokerCnt": 5, "minDt": "26.12.01", "desc": "샷시포함 수리됨. 거실.방확장.남향이며 학군좋은 역세권 협의입주"}, {"livein": true, "score": 9.3, "verdict": "즉시검토", "py": 31, "s2": 85, "bld": "105동", "fl": "중/12", "floorTier": "FIVE_UP", "isFiveUp": true, "dongTier": "open", "priceMan": 61000, "priceTxt": "6.1억", "refTxt": "5.7억", "gapPct": -4, "upsideEok": 3.0, "upsidePct": 47, "cashTxt": "1.46억", "remodel": "수리", "movein": "협의입주", "agency": "녹원2", "tel": "042-485-4321", "brokerCnt": 1, "minDt": "26.11.25", "desc": "앞이 막힘없는 뻥뷰로  선호동 선호라인 입주협의 내부 부분수리 관리잘된집"}, {"livein": true, "score": 9.0, "verdict": "즉시검토", "py": 31, "s2": 85, "bld": "108동", "fl": "중/12", "floorTier": "FIVE_UP", "isFiveUp": true, "dongTier": "normal", "priceMan": 60500, "priceTxt": "6.05억", "refTxt": "5.7억", "gapPct": 1, "upsideEok": 2.8, "upsidePct": 47, "cashTxt": "1.3억", "remodel": "올수리", "movein": "협의입주", "agency": "녹원타운", "tel": "042-472-3114", "brokerCnt": 4, "minDt": "26.11.26", "desc": "입주가능. 샷시포함 올수리된 집. 생활권이 편리함."}, {"livein": true, "score": 8.8, "verdict": "즉시검토", "py": 31, "s2": 85, "bld": "105동", "fl": "3/12", "floorTier": "LOW", "isFiveUp": false, "dongTier": "open", "priceMan": 57000, "priceTxt": "5.7억", "refTxt": "5.7억", "gapPct": -1, "upsideEok": 2.9, "upsidePct": 52, "cashTxt": "1.22억", "remodel": "올수리", "movein": "27.2월입주", "agency": "은하수대성", "tel": "042-487-7766", "brokerCnt": 10, "minDt": "26.11.25", "desc": "추천,남향,앞동이라 전망좋은 로얄동,샤시포함 올리모델링,작은방확장,입주가 27.2월입주 협의입주"}, {"livein": true, "score": 8.4, "verdict": "우선추천", "py": 31, "s2": 85, "bld": "102동", "fl": "2/12", "floorTier": "LOW", "isFiveUp": false, "dongTier": "royal", "priceMan": 55000, "priceTxt": "5.5억", "refTxt": "5.7억", "gapPct": -3, "upsideEok": 2.7, "upsidePct": 47, "cashTxt": "1.47억", "remodel": "", "movein": "협의입주", "agency": "녹원2", "tel": "042-485-4321", "brokerCnt": 6, "minDt": "26.12.11", "desc": "로얄동  로얄라인으로  상태깨끗함  입주협의"}, {"livein": true, "score": 8.1, "verdict": "우선추천", "py": 31, "s2": 85, "bld": "104동", "fl": "1/12", "floorTier": "FIRST", "isFiveUp": false, "dongTier": "normal", "priceMan": 53000, "priceTxt": "5.3억", "refTxt": "5.7억", "gapPct": 2, "upsideEok": 2.8, "upsidePct": 52, "cashTxt": "1.13억", "remodel": "올수리", "movein": "협의입주", "agency": "은하수", "tel": "042-489-0051", "brokerCnt": 8, "minDt": "26.11.27", "desc": "남향. 수리함.중문설치.협의입주가능함.둔산학군. 올수리"}, {"livein": true, "score": 7.9, "verdict": "관심대안", "py": 31, "s2": 85, "bld": "108동", "fl": "저/12", "floorTier": "LOW", "isFiveUp": false, "dongTier": "normal", "priceMan": 56000, "priceTxt": "5.6억", "refTxt": "5.7억", "gapPct": 3, "upsideEok": 2.5, "upsidePct": 44, "cashTxt": "1.35억", "remodel": "수리", "movein": "협의입주", "agency": "녹원2", "tel": "042-485-4321", "brokerCnt": 2, "minDt": "26.11.23", "desc": "조용하고 주차편리한동 내부수리된 깨끗한집으로 입주협의"}, {"livein": true, "score": 7.5, "verdict": "관심대안", "py": 23, "s2": 60, "bld": "106동", "fl": "3/12", "floorTier": "LOW", "isFiveUp": false, "dongTier": "royal", "priceMan": 41000, "priceTxt": "4.1억", "refTxt": "3.98억", "gapPct": 4, "upsideEok": 1.8, "upsidePct": 41, "cashTxt": "1.09억", "remodel": "기본집", "movein": "협의입주", "agency": "녹원다온", "tel": "042-485-1480", "brokerCnt": 2, "minDt": "26.12.04", "desc": "실입주되는집o협의입주o샷시제외o주인거주 기본집"}, {"livein": true, "score": 6.8, "verdict": "보통", "py": 23, "s2": 60, "bld": "112동", "fl": "9/12", "floorTier": "ROYAL_7UP", "isFiveUp": true, "dongTier": "avoid", "priceMan": 45000, "priceTxt": "4.5억", "refTxt": "3.98억", "gapPct": 13, "upsideEok": 1.5, "upsidePct": 33, "cashTxt": "1.06억", "remodel": "수리", "movein": "", "agency": "은하수", "tel": "042-489-0051", "brokerCnt": 1, "minDt": "26.12.21", "desc": "리모델링.샷시교체.앞이 환하게 트임.탄방역5분.둔산학군"}, {"livein": true, "score": 6.7, "verdict": "보통", "py": 23, "s2": 60, "bld": "112동", "fl": "고/12", "floorTier": "HIGH_VAGUE", "isFiveUp": false, "dongTier": "avoid", "priceMan": 45000, "priceTxt": "4.5억", "refTxt": "3.98억", "gapPct": 18, "upsideEok": 1.5, "upsidePct": 33, "cashTxt": "0.96억", "remodel": "올수리", "movein": "협의입주", "agency": "녹원2", "tel": "042-485-4321", "brokerCnt": 2, "minDt": "26.12.18", "desc": "트인뷰 샷시포함 예쁘게 올리모델링 입주협의"}, {"livein": true, "score": 6.3, "verdict": "보통", "py": 23, "s2": 60, "bld": "107동", "fl": "10/12", "floorTier": "ROYAL_7UP", "isFiveUp": true, "dongTier": "avoid", "priceMan": 48000, "priceTxt": "4.8억", "refTxt": "3.98억", "gapPct": 21, "upsideEok": 1.3, "upsidePct": 28, "cashTxt": "1.02억", "remodel": "올수리", "movein": "27.3월입주", "agency": "벽산마을", "tel": "042-538-5500", "brokerCnt": 1, "minDt": "26.12.08", "desc": "최신올리모델링 샷시포함 올확장  27년3월 협의입주"}]}, {"key": "sanho", "name": "산호", "full": "탄방 산호아파트", "badge": "★최선호 1순위", "spec": "654세대 · 11~12층 · 용적률 168% · 지분 19.04평 1위 · 통합 17구역", "pySummary": "31평(4개동·12층: 101·103·105·107동 정남향) / 16평(3개동·11층: 102·104·106동 복도식)", "royalSummary": "★뻥뷰1순위: 101동(남측 2층 한양유치원 영구뻥뷰) | ●광폭선호: 103·105동(60m 동간) | ❌비선호: 107동(먹자상가 밀착)", "refText": "31평 기준 5.47억(11월 7층 5.40억) · 16평 2.80억", "naverQ": "대전 서구 탄방동 산호아파트", "listings": [{"livein": true, "score": 9.1, "verdict": "즉시검토", "py": 31, "s2": 85, "bld": "103동", "fl": "중/12", "floorTier": "FIVE_UP", "isFiveUp": true, "dongTier": "royal", "priceMan": 60000, "priceTxt": "6억", "refTxt": "5.47억", "gapPct": 1, "upsideEok": 2.7, "upsidePct": 45, "cashTxt": "1.43억", "remodel": "수리", "movein": "", "agency": "산호", "tel": "042-472-0119", "brokerCnt": 1, "minDt": "26.11.23", "desc": "탄방역가깝고 생활편리 주차편리 수리됨"}, {"livein": true, "score": 8.1, "verdict": "우선추천", "py": 31, "s2": 85, "bld": "103동", "fl": "10/12", "floorTier": "ROYAL_7UP", "isFiveUp": true, "dongTier": "royal", "priceMan": 63000, "priceTxt": "6.3억", "refTxt": "5.47억", "gapPct": 5, "upsideEok": 2.3, "upsidePct": 36, "cashTxt": "1.66억", "remodel": "", "movein": "", "agency": "한우리", "tel": "042-486-6032", "brokerCnt": 1, "minDt": "26.12.01", "desc": "동호수아주좋아요.재건축가치있는아파트"}, {"livein": true, "score": 7.8, "verdict": "관심대안", "py": 31, "s2": 85, "bld": "103동", "fl": "저/12", "floorTier": "LOW", "isFiveUp": false, "dongTier": "royal", "priceMan": 56000, "priceTxt": "5.6억", "refTxt": "5.47억", "gapPct": 3, "upsideEok": 2.4, "upsidePct": 41, "cashTxt": "1.5억", "remodel": "", "movein": "", "agency": "산호", "tel": "042-472-0119", "brokerCnt": 1, "minDt": "26.11.23", "desc": "탄방역가깝고 생활편리 주차편리"}]}, {"key": "hanwoori", "name": "한우리", "full": "탄방 한우리아파트", "badge": "★조건부선호", "spec": "598세대 · 6~12층 · 용적률 200% · 탄방초·지역난방 · 통합 17구역", "pySummary": "31평(8개동: 103~108동[12층], 109·110동[6층!]) / 26평(2개동: 101·102동)", "royalSummary": "★뻥뷰1순위: 106·108동(성당·탄방초 운동장뷰)·103동(유치원축) | ●선호: 105·107동 | ❌비선호: 104·101동(오피스텔 차단)·109·110동(6층 차단)", "refText": "31평 11월실거래 5.99억(기준 5.85억) · 26평 4.56억", "naverQ": "대전 서구 탄방동 한우리아파트", "listings": [{"livein": true, "score": 7.8, "verdict": "관심대안", "py": 31, "s2": 85, "bld": "106동", "fl": "7/12", "floorTier": "ROYAL_7UP", "isFiveUp": true, "dongTier": "open", "priceMan": 66000, "priceTxt": "6.6억", "refTxt": "5.85억", "gapPct": 2, "upsideEok": 1.4, "upsidePct": 21, "cashTxt": "1.67억", "remodel": "수리", "movein": "", "agency": "힐스테이트가장최고", "tel": "010-4949-3387", "brokerCnt": 1, "minDt": "26.12.17", "desc": "실사진 I  밝고 인테리어된집 샤시교체 I 초등학교, 역세권 , 학군좋음"}, {"livein": true, "score": 7.6, "verdict": "관심대안", "py": 31, "s2": 85, "bld": "106동", "fl": "중/12", "floorTier": "FIVE_UP", "isFiveUp": true, "dongTier": "open", "priceMan": 68000, "priceTxt": "6.8억", "refTxt": "5.85억", "gapPct": 5, "upsideEok": 1.4, "upsidePct": 20, "cashTxt": "1.74억", "remodel": "올수리", "movein": "협의입주", "agency": "한우리타운", "tel": "042-485-8400", "brokerCnt": 1, "minDt": "26.11.30", "desc": "최근 올리모델링으로 집상태 최상 손 볼곳 없이 협의입주 가능합니다."}, {"livein": true, "score": 4.8, "verdict": "보통", "py": 27, "s2": 73, "bld": "101동", "fl": "2/12", "floorTier": "LOW", "isFiveUp": false, "dongTier": "avoid", "priceMan": 49000, "priceTxt": "4.9억", "refTxt": "4.56억", "gapPct": 21, "upsideEok": 0.9, "upsidePct": 16, "cashTxt": "1.3억", "remodel": "", "movein": "협의입주", "agency": "한우리타운", "tel": "042-485-8400", "brokerCnt": 1, "minDt": "26.11.30", "desc": "거실확장 작은방 확장 탄방초학군 주인거주로 협의입주 가능합니다."}, {"livein": true, "score": 3.7, "verdict": "보통", "py": 31, "s2": 85, "bld": "110동", "fl": "6/6", "floorTier": "TOP", "isFiveUp": false, "dongTier": "avoid", "priceMan": 80000, "priceTxt": "8억", "refTxt": "5.85억", "gapPct": 55, "upsideEok": -1.5, "upsidePct": -17, "cashTxt": "3.33억", "remodel": "", "movein": "", "agency": "JK", "tel": "042-710-7072", "brokerCnt": 1, "minDt": "26.12.18", "desc": ""}]}]};
+let APP_DATA = INLINE_DATA;
+let activeKey = "nokwon";
+const stateByKey = {
+  nokwon:   { mapMode: "2d", filter: "all", dong: "ALL" },
+  sanho:    { mapMode: "2d", filter: "all", dong: "ALL" },
+  hanwoori: { mapMode: "2d", filter: "all", dong: "ALL" }
+};
+
+function openZoom(src) {
+  document.getElementById("lb-img").src = src;
+  document.getElementById("lightbox").classList.add("open");
+}
+function closeZoom() {
+  document.getElementById("lightbox").classList.remove("open");
+}
+
+function selectComplex(key) {
+  activeKey = key;
+  document.querySelectorAll(".seg-btn, .bot-btn").forEach(b => b.classList.toggle("active", b.dataset.key === key));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + key));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setMapMode(key, mode) {
+  stateByKey[key].mapMode = mode;
+  const img = document.getElementById("map-img-" + key);
+  if (img) img.src = "maps/" + key + (mode === "sat" ? "_sat" : "") + ".png?v=1206c";
+  document.querySelectorAll("#mode-" + key + " .mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+}
+
+function setFilter(key, f) {
+  stateByKey[key].filter = f;
+  renderListings(key);
+}
+
+function setDong(key, d) {
+  stateByKey[key].dong = d;
+  renderListings(key);
+}
+
+function renderListings(key) {
+  const c = APP_DATA.complexes.find(x => x.key === key);
+  const st = stateByKey[key];
+
+  document.querySelectorAll("#filters-" + key + " .f-btn").forEach(b => b.classList.toggle("active", b.dataset.f === st.filter));
+  document.querySelectorAll("#dongs-" + key + " .d-chip").forEach(b => b.classList.toggle("active", b.dataset.d === st.dong));
+
+  const list = c.listings.filter(u => {
+    if (st.dong !== "ALL" && u.bld !== st.dong) return false;
+    if (st.filter === "5up" && !u.isFiveUp) return false;
+    if (st.filter === "31" && u.py < 30) return false;
+    if (st.filter === "royal" && u.dongTier !== "open" && u.dongTier !== "royal") return false;
+    return true;
+  });
+
+  const root = document.getElementById("list-" + key);
+  if (!list.length) {
+    root.innerHTML = '<div class="empty-box">선택한 조건에 해당하는 실입주 매물이 현재 없습니다.<br>상단 필터를 [전체 실입주]로 눌러 모든 매물을 확인해 보세요.</div>';
+  } else {
+    root.innerHTML = list.map(u => {
+      const cardCls = u.score >= 8.5 ? "tier-s" : (u.score >= 8.0 ? "tier-a" : (u.dongTier === "avoid" ? "tier-avoid" : ""));
+      const scCls = u.score >= 8.5 ? "b-score-s" : (u.score >= 8.0 ? "b-score-a" : "b-score-b");
+      const dongBadge = u.dongTier === "open"
+        ? '<span class="u-badge b-open">★뻥뷰로열동</span>'
+        : (u.dongTier === "royal" ? '<span class="u-badge b-royal">●선호동</span>' : (u.dongTier === "avoid" ? '<span class="u-badge b-avoid">❌비선호동</span>' : ''));
+      const flBadge = u.floorTier === "ROYAL_7UP"
+        ? '<span class="u-badge b-5up">골든로열층(7층+)</span>'
+        : (u.floorTier === "FIVE_UP" ? '<span class="u-badge b-5up">5층+선호</span>' : (u.floorTier === "TOP" ? '<span class="u-badge b-avoid">탑층</span>' : (u.floorTier === "FIRST" ? '<span class="u-badge b-avoid">1층</span>' : '')));
+      const remBadge = u.remodel ? `<span class="u-badge b-rem">${u.remodel}</span>` : "";
+      const gapStr = u.gapPct === 0 ? "일치" : (u.gapPct > 0 ? "+" + u.gapPct + "%" : u.gapPct + "%");
+      const upSign = u.upsideEok >= 0 ? "+" : "";
+      const upPSign = u.upsidePct >= 0 ? "+" : "";
+      const telClean = (u.tel || "").replace(/[^0-9-]/g, "");
+      const callHtml = telClean ? `<a href="tel:${telClean}" class="u-call">📞 ${u.agency || "중개소"} (${telClean})</a>` : "";
+      const brokerMore = u.brokerCnt > 1 ? ` 외 ${u.brokerCnt - 1}곳` : "";
+      return `
+        <div class="u-card ${cardCls}">
+          <div class="u-top">
+            <div class="u-title">${u.py}평(${u.s2}㎡) ${u.bld} ${u.fl}</div>
+            <div class="u-price">${u.priceTxt}</div>
+          </div>
+          <div class="u-badges">
+            <span class="u-badge ${scCls}">${u.score.toFixed(1)}점 · ${u.verdict}</span>
+            ${dongBadge}${flBadge}${remBadge}
+            ${u.movein ? `<span class="u-badge pill-gray">${u.movein}</span>` : ""}
+          </div>
+          <div class="u-metrics">
+            <div><span class="ml">기준실거래 대비</span><span class="mv">실${u.refTxt} (${gapStr})</span></div>
+            <div><span class="ml">추정 기대차익</span><span class="mv">${upSign}${u.upsideEok.toFixed(1)}억 (${upPSign}${u.upsidePct}%)</span></div>
+            <div><span class="ml">추정 필요현금</span><span class="mv">${u.cashTxt}</span></div>
+          </div>
+          <div class="u-desc">${u.desc || "상세 설명 없음"}</div>
+          <div class="u-foot">
+            <span class="u-broker">등재 ${u.minDt}${brokerMore}</span>
+            ${callHtml}
+          </div>
+        </div>`;
+    }).join("");
+  }
+}
+
+function buildUI() {
+  document.getElementById("updated-at").textContent = `기준: ${APP_DATA.updatedAt} (실입주·27상반기 입주가능 · 전세/월세 제외)`;
+  const seg = document.getElementById("seg-tabs");
+  const bot = document.getElementById("bot-bar");
+  const root = document.getElementById("panels-root");
+
+  seg.innerHTML = APP_DATA.complexes.map(c => {
+    const fiveCnt = c.listings.filter(u => u.isFiveUp && u.score >= 8.0).length;
+    return `<button type="button" class="seg-btn ${c.key === activeKey ? "active" : ""}" data-key="${c.key}" onclick="selectComplex('${c.key}')">${c.name}<span class="cnt">실입주 ${c.listings.length}건 · 5층+우량 ${fiveCnt}</span></button>`;
+  }).join("");
+
+  bot.innerHTML = APP_DATA.complexes.map(c =>
+    `<button type="button" class="bot-btn ${c.key === activeKey ? "active" : ""}" data-key="${c.key}" onclick="selectComplex('${c.key}')">${c.key === "nokwon" ? "⭐ 녹원" : (c.key === "sanho" ? "🥇 산호" : "🏫 한우리")} (${c.listings.length})</button>`
+  ).join("");
+
+  root.innerHTML = APP_DATA.complexes.map(c => {
+    const dongs = Array.from(new Set(c.listings.map(u => u.bld))).sort((a, b) => parseInt(a) - parseInt(b));
+    const naverUrl = "https://map.naver.com/p/search/" + encodeURIComponent(c.naverQ);
+    const kakaoUrl = "https://map.kakao.com/?q=" + encodeURIComponent(c.naverQ);
+    const pillCls = c.key === "hanwoori" ? "pill-amber" : "pill-green";
+
+    return `
+      <section class="panel ${c.key === activeKey ? "active" : ""}" id="panel-${c.key}">
+        <div class="card">
+          <div class="spec-hdr">
+            <span class="spec-name">${c.full}</span>
+            <span class="pill ${pillCls}">${c.badge}</span>
+          </div>
+          <div class="spec-line">${c.spec}</div>
+          <div class="spec-box">
+            <b>• 동별 평수:</b> ${c.pySummary}<br>
+            <b>• 뷰 판정:</b> ${c.royalSummary}<br>
+            <b>• 시세 기준:</b> ${c.refText}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="map-bar">
+            <div class="mode-group" id="mode-${c.key}">
+              <button type="button" class="mode-btn active" data-mode="2d" onclick="setMapMode('${c.key}','2d')">🗺️ 일반배치도</button>
+              <button type="button" class="mode-btn" data-mode="sat" onclick="setMapMode('${c.key}','sat')">🛰️ 위성사진</button>
+            </div>
+            <div class="ext-links">
+              <a href="${naverUrl}" target="_blank">네이버지도 ↗</a>
+              <a href="${kakaoUrl}" target="_blank">카카오맵 ↗</a>
+            </div>
+          </div>
+          <div class="map-frame" onclick="openZoom(document.getElementById('map-img-${c.key}').src)">
+            <img id="map-img-${c.key}" src="maps/${c.key}.png?v=1206c" alt="${c.full} 정밀 동배치도">
+          </div>
+          <div class="map-hint">지도를 터치하면 전체화면으로 확대됩니다</div>
+        </div>
+
+        <div class="card">
+          <div class="spec-hdr" style="margin-bottom:8px;">
+            <span class="spec-name" style="font-size:15px;">📋 ${c.name} 실입주 매물 조회 (${c.listings.length}건)</span>
+            <span class="pill pill-blue">점수 높은 순</span>
+          </div>
+          <div class="filter-row" id="filters-${c.key}">
+            <button type="button" class="f-btn active" data-f="all" onclick="setFilter('${c.key}','all')">전체 실입주</button>
+            <button type="button" class="f-btn" data-f="5up" onclick="setFilter('${c.key}','5up')">5층+ 선호만</button>
+            <button type="button" class="f-btn" data-f="31" onclick="setFilter('${c.key}','31')">31평만</button>
+            <button type="button" class="f-btn" data-f="royal" onclick="setFilter('${c.key}','royal')">뻥뷰·선호동만</button>
+          </div>
+          <div class="dong-row" id="dongs-${c.key}">
+            <button type="button" class="d-chip active" data-d="ALL" onclick="setDong('${c.key}','ALL')">전체 동</button>
+            ${dongs.map(d => `<button type="button" class="d-chip" data-d="${d}" onclick="setDong('${c.key}','${d}')">${d}</button>`).join("")}
+          </div>
+          <div id="list-${c.key}"></div>
+        </div>
+      </section>`;
+  }).join("");
+
+  APP_DATA.complexes.forEach(c => renderListings(c.key));
+}
+
+buildUI();
+// Try loading fresher top3_data.json when hosted on GitHub Pages
+fetch("top3_data.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).then(d => {
+  if (d && d.complexes) { APP_DATA = d; buildUI(); }
+}).catch(() => {});
+</script>
+</body>
+</html>

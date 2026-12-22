@@ -1,0 +1,9 @@
+# 공개 저장소: 아래에 적은 파일만 올린다 (나머지는 모두 제외)
+/*
+!/.gitignore
+!/.nojekyll
+!/.github/
+!/index.html
+!/mobile.html
+!/top3_data.json
+!/maps/
