@@ -107,7 +107,7 @@ footer{margin:32px 0 16px;padding-top:12px;border-top:1px solid var(--line);font
 <main class="wrap">
 <div id="msg"></div>
 <div class="filters" id="filters" role="group" aria-label="조건">
-<select id="fCash" aria-label="필요현금"><option value="20000">필요현금 2억 이하</option><option value="25000">필요현금 2.5억 이하</option><option value="30000">필요현금 3억 이하</option><option value="35000">필요현금 3.5억 이하</option><option value="40000">필요현금 4억 이하</option><option value="0">필요현금 제한 없음</option></select>
+<select id="fMax" aria-label="매매가"><option value="0">모든 가격</option><option value="40000">4억 이하</option><option value="50000">5억 이하</option><option value="60000">6억 이하</option><option value="70000">7억 이하</option></select>
 <select id="fPy" aria-label="평형"><option value="">모든 평형</option><option value="0-25">25평 이하</option><option value="26-29">26~29평</option><option value="30-34">30~34평</option><option value="35-99">35평 이상</option></select>
 <select id="fCx" aria-label="단지"><option value="">모든 단지</option></select>
 <select id="fSort" aria-label="정렬"><option value="s">점수 높은 순</option><option value="gap">적정가보다 싼 순</option><option value="cash">필요현금 적은 순</option><option value="p">가격 낮은 순</option></select>
@@ -131,7 +131,7 @@ footer{margin:32px 0 16px;padding-top:12px;border-top:1px solid var(--line);font
 const $=s=>document.querySelector(s),MAPV='261222';
 let D=null,BY={},M=null,view='today',shown=30,map=null,layer=null,sel=null;
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('tb_'+k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('tb_'+k,JSON.stringify(v))}catch(e){}}};
-let cmp=store.get('cmp',[]),F=Object.assign({cash:30000,py:'',cx:'',sort:'s',fl:false,re:false,ev:false},store.get('f',{}));
+let cmp=store.get('cmp',[]),F=Object.assign({max:0,py:'',cx:'',sort:'s',fl:false,re:false,ev:false},store.get('f',{}));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eok=m=>{const n=Math.round(m/100)/100;return (Object.is(n,-0)?0:n)+'억'};
 const man=m=>Math.abs(m)>=10000?eok(m):m.toLocaleString('ko-KR')+'만원';
@@ -145,6 +145,8 @@ function ruler(x,scale=true){
  const l=pos((x.lo/x.fair-1)*100),h=pos((x.hi/x.fair-1)*100);
  return `<div class="ruler" role="img" aria-label="${esc(gapTxt(x))}, 적정가 범위 ${eok(x.lo)}에서 ${eok(x.hi)}"><span class="band" style="left:${l}%;width:${Math.max(1,h-l)}%"></span><span class="zero" style="left:40%"></span><span class="dot" style="left:clamp(7px,${pos(x.gap)}%,calc(100% - 7px));background:${col(x.gap)}"></span></div>`+(scale?`<div class="scale" aria-hidden="true"><span>10% 쌈</span><span style="margin-left:-6%">적정가</span><span>15% 비쌈</span></div>`:'');
 }
+const real=x=>{const c=D.cx[x.c]||{};return (c.hn||[]).map(h=>[`호갱노노${h[0]?' '+h[0]:''}`,'https://hogangnono.com/apt/'+h[1]]).concat(c.nv?[['네이버 부동산','https://fin.land.naver.com/complexes/'+c.nv]]:[])};
+const links=(x,cls)=>real(x).map(l=>`<a ${cls?`class="${cls}" `:''}target="_blank" rel="noopener" href="${esc(l[1])}">${esc(cls?l[0]:l[0].replace(" 부동산",""))}</a>`).join(cls?'':'<br>');
 const ev=x=>x.g==='C'?'최근 실거래가 부족한 참고값':`최근 실거래 ${base(x).n}건 기준`;
 function tags(x){
  const c=D.cx[x.c]||{},t=[];
@@ -165,7 +167,7 @@ function card(x){
 }
 const cards=a=>`<div class="grid">${a.map(card).join('')}</div>`;
 function match(x,all=true){
- if(F.cash&&x.cash>F.cash)return false;
+ if(F.max&&x.p>F.max)return false;
  if(!all)return true;
  if(F.py){const[a,b]=F.py.split('-').map(Number);if(x.py<a||x.py>b)return false}
  if(F.cx&&view!=='map'&&x.c!==F.cx)return false;
@@ -180,7 +182,7 @@ function vToday(){
  const p=picks(),pk=new Set(p.map(x=>x.k)),rest=D.items.filter(x=>match(x,false)&&!pk.has(x.k)&&!x.why.some(w=>w!=='적정가보다 비쌈'));
  const dr=rest.filter(x=>x.dr).sort((a,b)=>a.dr/a.p-b.dr/b.p).slice(0,6),dk=new Set(dr.map(x=>x.k)),nw=rest.filter(x=>x.nw&&!dk.has(x.k)).slice(0,6);
  const seen=new Set([...p,...dr,...nw].map(x=>x.k)),pf=Object.keys(D.cx).filter(c=>D.cx[c].pref).map(c=>D.items.find(x=>x.c===c&&match(x,false)&&!x.why.some(w=>w!=='적정가보다 비쌈'))).filter(x=>x&&!seen.has(x.k));
- $('#v-today').innerHTML=`<h2>먼저 볼 매물</h2><p class="sub">모든 단지에서 층과 동, 가격 조건을 통과한 매물을 점수순으로 골랐습니다. 한 단지에서 두 건까지만 넣습니다.</p>`+(p.length?cards(p)+(p.length>1?`<div class="act"><button class="btn" data-cmpset="${esc(JSON.stringify(p.slice(0,4).map(x=>x.k)))}">위 ${Math.min(4,p.length)}건 나란히 비교하기</button></div>`:''):'<div class="empty">조건에 맞는 매물이 없습니다. 필요현금 기준을 바꿔 보세요.</div>')
+ $('#v-today').innerHTML=`<h2>먼저 볼 매물</h2><p class="sub">모든 단지에서 층과 동, 가격 조건을 통과한 매물을 점수순으로 골랐습니다. 한 단지에서 두 건까지만 넣습니다.</p>`+(p.length?cards(p)+(p.length>1?`<div class="act"><button class="btn" data-cmpset="${esc(JSON.stringify(p.slice(0,4).map(x=>x.k)))}">위 ${Math.min(4,p.length)}건 나란히 비교하기</button></div>`:''):'<div class="empty">조건에 맞는 매물이 없습니다. 가격 조건을 바꿔 보세요.</div>')
  +(dr.length?`<h2>최근 가격을 내린 매물</h2><p class="sub">2주 안에 호가가 내려간 것이 확인된 매물입니다.</p>${cards(dr)}`:'')
  +(nw.length?`<h2>새로 나온 매물</h2><p class="sub">3일 안에 처음 확인된 매물입니다.</p>${cards(nw)}`:'')
  +(pf.length?`<h2>관심 단지</h2><p class="sub">${Object.keys(D.cx).filter(c=>D.cx[c].pref).map(esc).join(', ')}에서 점수가 가장 높은 매물입니다.</p>${cards(pf)}`:'');
@@ -210,17 +212,19 @@ function vCmp(){
  +row('점수',x=>x.s.toFixed(1),x=>-x.s,'가장 높음')
  +row('호가 변화',x=>x.h.length?x.h.map(h=>`${md(h[0])} ${eok(h[1])}`).join('<br>'):'확인된 변화 없음')
  +row('걸리는 점',x=>x.why.length?x.why.map(esc).join('<br>'):'없음')
+ +row('최근 실거래',x=>links(x))
  +row('중개소',x=>x.tel?`<a href="tel:${esc(x.tel)}">${esc(x.ag||'전화')}</a>`:esc(x.ag))
  +`</div><div class="act"><button class="btn" id="share">이 비교 공유하기</button><button class="btn" id="clr">모두 비우기</button></div>`;
 }
 function detail(k){
- const x=BY[k];if(!x)return;const b=base(x),c=D.cx[x.c]||{},on=cmp.includes(k),ctr=M&&M.cx[x.c]?M.cx[x.c].c:null,q=encodeURIComponent('대전 '+x.c+' 아파트');
+ const x=BY[k];if(!x)return;const b=base(x),c=D.cx[x.c]||{},on=cmp.includes(k),ctr=M&&M.cx[x.c]?M.cx[x.c].c:null;
  const P=[['가격',x.pt[0],5],['실거주',x.pt[1],3],['재건축',x.pt[2],1.5],['매물 신뢰',x.pt[3],.5]];
  $('#dlg').innerHTML=`<div class="dh"><div><b id="dlgT">${esc(x.c)} ${x.py}평 ${esc(x.b)}</b><br><span class="sub">${esc(flTxt(x))}, 전용 ${x.m2}㎡</span></div><button data-close>닫기</button></div><div class="db">
 <h3>가격</h3><div class="top"><span class="price num">${eok(x.p)}</span><span class="verd"><b>${gapTxt(x)}</b></span></div>${ruler(x)}
 <p>적정가는 ${eok(x.fair)}이고 범위는 ${eok(x.lo)}에서 ${eok(x.hi)}입니다.</p>
 <p class="sub">${x.g==='C'?'최근 180일 안에 같은 면적의 실거래가 세 건이 안 돼서, 예전에 손으로 적어 둔 기준가를 함께 썼습니다. 참고만 하세요.':'같은 단지, 같은 면적의 최근 실거래를 5층 이상 기준으로 맞추고, 그 뒤 시세가 한 달에 1.7%씩 최대 두 달까지 올랐다고 보고 계산했습니다.'}${x.fa?` 이 매물은 층 때문에 ${-x.fa}%를 뺐습니다.`:''}${x.rc?` 수리 상태로 ${man(x.rc)}을 더했습니다.`:''}</p>
 ${b.t.length?`<table class="num"><thead><tr><th>계약일</th><th>층</th><th>실거래가</th></tr></thead><tbody>${b.t.map(t=>`<tr><td>${esc(t[0])}</td><td>${esc(t[1])}층</td><td>${eok(t[2])}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">표시할 실거래가 없습니다.</p>'}
+<p class="sub">${D.tradeLast?`이 사이트의 실거래는 ${md(D.tradeLast)} 계약분까지입니다. `:''}그 뒤 거래는 아래에서 바로 확인하세요.</p><div class="act">${links(x,'btn')}</div>
 ${x.h.length?`<h3>호가 변화</h3><table class="num"><tbody>${x.h.map(h=>`<tr><td>${esc(h[0])}</td><td>${eok(h[1])}</td></tr>`).join('')}</tbody></table>`:''}
 <h3>필요한 돈</h3><table class="num"><tbody><tr><td>매매가</td><td>${eok(x.p)}</td></tr><tr><td>대출 (${Math.round(D.ltv*100)}% 기준)</td><td>${eok(x.loan)}</td></tr><tr><td>세금과 중개보수</td><td>${man(x.cash-(x.p-x.loan)-x.rep)}</td></tr><tr><td>예상 수리비</td><td>${x.rep?man(x.rep):'없음'}</td></tr><tr><td><b>필요현금</b></td><td><b>${eok(x.cash)}</b></td></tr><tr><td>월 상환액 (${D.years}년, 연 ${D.rate}% 가정)</td><td>${x.pay}만원</td></tr></tbody></table>
 <h3>점수 ${x.s.toFixed(1)} / 10</h3>${P.map(p=>`<div class="pt"><span>${p[0]}</span><span class="bar"><i style="width:${p[1]/p[2]*100}%"></i></span><span class="num">${p[1].toFixed(1)} / ${p[2]}</span></div>`).join('')}
@@ -228,7 +232,7 @@ ${x.h.length?`<h3>호가 변화</h3><table class="num"><tbody>${x.h.map(h=>`<tr>
 ${x.sn?`<details><summary>재건축 뒤 차익 가정 계산</summary><table class="num"><tbody><tr><td>보수적으로 볼 때</td><td>${eok(x.sn.low)}</td></tr><tr><td>기준</td><td>${eok(x.sn.base)}</td></tr><tr><td>낙관적으로 볼 때</td><td>${eok(x.sn.high)}</td></tr></tbody></table><p class="sub">새 아파트 시세와 분담금을 모두 가정한 값이라 실제와 크게 다를 수 있습니다. 10년 넘게 걸릴 수 있고, 기간과 이자는 넣지 않았습니다. 점수에는 쓰지 않습니다.</p></details>`:''}
 <h3>광고 내용</h3><p class="quote">${esc(x.ds||'설명 없음')}</p><p class="sub">${esc(x.ag)}${x.bc>1?` 외 ${x.bc-1}곳`:''}${x.dt0?`, 첫 등록 ${esc(x.dt0)}`:''}</p>
 <div class="act">${x.tel?`<a class="btn" href="tel:${esc(x.tel)}">중개소 전화</a>`:''}<button class="btn ${on?'on':''}" data-cmp="${esc(k)}">${on?'비교에서 빼기':'비교에 담기'}</button></div>
-<div class="act"><a class="btn" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?query=${q}">네이버에서 단지 찾기</a>${ctr?`<a class="btn" target="_blank" rel="noopener" href="https://map.kakao.com/link/map/${encodeURIComponent(x.c)},${ctr[0]},${ctr[1]}">카카오맵</a>`:''}</div></div>`;
+<div class="act">${ctr?`<a class="btn" target="_blank" rel="noopener" href="https://map.kakao.com/link/map/${encodeURIComponent(x.c)},${ctr[0]},${ctr[1]}">카카오맵</a>`:''}</div></div>`;
  const d=$('#dlg');if(!d.open)d.showModal();d.scrollTop=0;
 }
 /* 지도 */
@@ -306,17 +310,17 @@ document.addEventListener('click',e=>{
  else if(t.id==='allcx'){sel.d=null;draw();mapList()}
  else if(t.id==='share'){const u=location.origin+location.pathname+'#cmp='+cmp.filter(k=>BY[k]).map(encodeURIComponent).join('~');if(navigator.share)navigator.share({title:'매물 비교',url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{t.textContent='주소를 복사했습니다'},()=>prompt('주소를 복사하세요',u));else prompt('주소를 복사하세요',u)}
 });
-const FI={cash:'#fCash',py:'#fPy',cx:'#fCx',sort:'#fSort',fl:'#fFl',re:'#fRe',ev:'#fEv'};
+const FI={max:'#fMax',py:'#fPy',cx:'#fCx',sort:'#fSort',fl:'#fFl',re:'#fRe',ev:'#fEv'};
 (async()=>{
  try{
   const r=await fetch('top3_data.json?t='+Date.now());if(!r.ok)throw Error(r.status);D=await r.json();
   D.items.forEach(x=>BY[x.k]=x);
-  $('#stamp').textContent=`매물 ${D.updatedAt} 확인, 바로 입주할 수 있는 ${D.items.length}건`;
+  $('#stamp').textContent=`매물 ${D.updatedAt} 확인, 바로 입주할 수 있는 ${eok(D.under)} 미만 ${D.items.length}건`;
   const old=D.tradeLast?Math.floor((Date.now()-Date.parse(D.tradeLast))/864e5):999;
-  if(old>30)$('#msg').innerHTML=`<p class="warn">적정가에 쓴 실거래가 ${md(D.tradeLast)} 계약분까지입니다. 그 뒤 시세는 반영되지 않았으니 계약 전에 최근 실거래를 꼭 확인하세요.</p>`;
+  if(old>30)$('#msg').innerHTML=`<p class="warn">적정가에 쓴 실거래가 ${md(D.tradeLast)} 계약분까지입니다. 그 뒤 거래는 매물의 근거 보기에서 호갱노노나 네이버 부동산을 열어 확인하세요.</p>`;
   $('#fCx').insertAdjacentHTML('beforeend',Object.keys(D.cx).sort((a,b)=>a.localeCompare(b,'ko')).map(c=>`<option>${esc(c)}</option>`).join(''));
-  for(const[k,s]of Object.entries(FI)){const e=$(s),c=e.type==='checkbox';if(c)e.checked=!!F[k];else{e.value=String(F[k]);if(e.selectedIndex<0){e.selectedIndex=0;F[k]=k==='cash'?+e.value:e.value}}
-   e.addEventListener('change',()=>{F[k]=c?e.checked:k==='cash'?+e.value:e.value;store.set('f',F);shown=30;render()})}
+  for(const[k,s]of Object.entries(FI)){const e=$(s),c=e.type==='checkbox';if(c)e.checked=!!F[k];else{e.value=String(F[k]);if(e.selectedIndex<0){e.selectedIndex=0;F[k]=k==='max'?+e.value:e.value}}
+   e.addEventListener('change',()=>{F[k]=c?e.checked:k==='max'?+e.value:e.value;store.set('f',F);shown=30;render()})}
   $('#foot').innerHTML=`<p>적정가와 점수는 후보를 좁히기 위한 계산값이며 매수 권유가 아닙니다. 과거 자료로 확인했을 때 먼저 사라진 매물을 가려낸 것은 적정가와의 차이였고, 총점이 더 잘 맞는다는 근거는 아직 없습니다.</p><p>필요현금은 대출 ${Math.round(D.ltv*100)}%를 가정한 추정값입니다. 실제 한도와 금리는 은행에서, 세금은 세무 전문가에게 확인하세요.</p><p>지도 자료 © OpenStreetMap contributors (ODbL). 매물은 네이버 부동산 광고 기준이며 이미 거래됐을 수 있습니다.</p>`;
   const h=location.hash.slice(1);if(h.startsWith('cmp=')){cmp=h.slice(4).split('~').map(s=>{try{return decodeURIComponent(s)}catch(e){return''}}).filter(Boolean).slice(0,4);view='cmp'}else if(['today','list','cmp','map'].includes(h))view=h;
   render();loadMap().catch(()=>{});
